@@ -284,7 +284,7 @@ class StressTest(private val container: AppContainer, private val assets: AssetM
 
     /** A card to paste anywhere. */
     fun summary(value: StressState): String = buildString {
-        appendLine("PixelPaper stress test")
+        appendLine("Plico stress test")
         appendLine("${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
         appendLine(
             "$PHOTOS photographs of ${WIDTH * HEIGHT / MEGA} MP, ${value.photoBytes / MIB} MB; PDF of $PHOTOS pages",

@@ -82,7 +82,8 @@ private val Type = Typography().run {
 fun PixelPaperTheme(content: @Composable () -> Unit) {
     MaterialExpressiveTheme(
         colorScheme = Scheme,
-        motionScheme = MotionScheme.expressive(),
+        // Standard, not expressive: springs that settle without bouncing, so moving things feel soft and light.
+        motionScheme = MotionScheme.standard(),
         typography = Type,
         content = content,
     )

@@ -42,6 +42,10 @@ object Limits {
     const val EXPORT_PIXELS = 8192
     const val EXPORT_QUALITY = 98
 
+    /** A lighter PDF: an A4 sheet at about 170 dpi, still sharp on a screen and on paper. */
+    const val LIGHT_PIXELS = 2000
+    const val LIGHT_QUALITY = 80
+
     const val TRASH_DAYS = 30L
     const val TITLE_LENGTH = 80
 

@@ -18,7 +18,7 @@ document, storage).
 
 ## Store listing, English (default)
 
-**App name** (30): `PixelPaper`
+**App name** (30): `Plico`
 
 **Short description** (80):
 
@@ -26,7 +26,7 @@ document, storage).
 
 **Full description** (4000):
 
-> PixelPaper is for people who photograph pages: in archives, libraries and reading rooms, or at a desk at home.
+> Plico is for people who photograph pages: in archives, libraries and reading rooms, or at a desk at home.
 >
 > ONE TABLE
 > Photographs and documents lie together. Hold one, drag across the others in the order you want, and they become a
@@ -52,7 +52,7 @@ document, storage).
 
 ## Scheda in italiano
 
-**Nome dell'app** (30): `PixelPaper`
+**Nome dell'app** (30): `Plico`
 
 **Descrizione breve** (80):
 
@@ -60,7 +60,7 @@ document, storage).
 
 **Descrizione completa** (4000):
 
-> PixelPaper è per chi fotografa pagine: in archivi, biblioteche e sale studio, o alla scrivania di casa.
+> Plico è per chi fotografa pagine: in archivi, biblioteche e sale studio, o alla scrivania di casa.
 >
 > UN SOLO TAVOLO
 > Fotografie e documenti stanno insieme. Tieni premuta una foto, passa sulle altre nell'ordine che vuoi e diventano un
@@ -89,13 +89,13 @@ document, storage).
 
 **en-US**
 
-> PixelPaper, written again for Android alone. One table for photographs and documents, an editor that never writes
+> Plico, written again for Android alone. One table for photographs and documents, an editor that never writes
 > over an original, PDFs at original quality and a camera for reading rooms. Your library from the previous version
 > comes along.
 
 **it-IT**
 
-> PixelPaper, riscritta da capo solo per Android. Un tavolo per foto e documenti, un editor che non sovrascrive mai
+> Plico, riscritta da capo solo per Android. Un tavolo per foto e documenti, un editor che non sovrascrive mai
 > l'originale, PDF alla qualità originale e una fotocamera per le sale studio. La tua libreria della versione
 > precedente viene con te.
 
@@ -115,7 +115,7 @@ share sheet, which Play does not count as collection.
 
 | Section | Answer |
 | --- | --- |
-| Privacy policy | `https://krishnapilato.github.io/pixelpaper/privacy/` |
+| Privacy policy | `https://krishnapilato.github.io/plico/privacy/` |
 | Ads | No ads |
 | App access | All functionality is available without special access |
 | Target audience | 18 and over (adults who photograph documents) |

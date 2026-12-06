@@ -1,13 +1,12 @@
-# Publishes the page of the new PixelPaper (site/) and, under /guide/, the guide of the app that is on Google Play
-# today (web/, plain HTML and CSS).
+# Publishes the page of Plico (site/).
 name: Site
 
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'web/**', '.github/workflows/deploy.yml']
+    paths: ['site/**', '.github/workflows/deploy.yml']
   pull_request:
-    paths: ['site/**', 'web/**', '.github/workflows/deploy.yml']
+    paths: ['site/**', '.github/workflows/deploy.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,7 +24,7 @@ jobs:
       run:
         working-directory: site
     env:
-      SITE_BASE: /pixelpaper
+      SITE_BASE: /plico
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.1.0
@@ -38,7 +37,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # Types, lint, format, unused code, build, size budgets, browser tests.
       - run: npm run ci
-      - run: cp -r ../web dist/guide
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: site/dist

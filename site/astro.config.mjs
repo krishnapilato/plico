@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 
-// SITE_BASE is the folder the site lives in, such as /pixelpaper on GitHub Pages.
+// SITE_BASE is the folder the site lives in, such as /plico on GitHub Pages.
 export default defineConfig({
 	site: 'https://krishnapilato.github.io',
 	base: process.env.SITE_BASE ?? '/',

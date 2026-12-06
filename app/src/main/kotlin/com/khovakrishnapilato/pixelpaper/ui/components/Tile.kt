@@ -24,9 +24,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -75,6 +78,8 @@ fun Tile(
                 scaleX = scale
                 scaleY = scale
             }
+            // A picked tile sinks into the table: its shadow shortens with it.
+            .paperShadow(TileShape, lift = if (order > 0) 1.dp else 3.dp)
             .clip(TileShape)
             .clickable {
                 if (selecting) {
@@ -95,7 +100,7 @@ fun Tile(
     ) {
         val content = if (shared) Modifier.sharedItem(item.id) else Modifier
         if (item.kind == ItemKind.PHOTO) {
-            Cover(item.cover, item.recipe, content.fillMaxSize())
+            Cover(item.cover, item.recipe, content.fillMaxSize().paperLight(TILE_CORNER))
         } else {
             Gathering(item, content)
         }
@@ -144,14 +149,19 @@ private fun Gathering(item: TableItem, modifier: Modifier = Modifier) {
             Cover(
                 path = item.cover,
                 recipe = item.recipe,
-                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .paperShadow(SheetShape, lift = 2.dp)
+                    .clip(SheetShape)
+                    .paperLight(SHEET_CORNER),
             )
         }
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(scheme.primary)
+                // The band throws a little shade on the sheets it holds, and catches the light along its top.
+                .drawBehind { drawBand(scheme.primary) }
                 .padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
             Text(
@@ -172,10 +182,30 @@ private fun Gathering(item: TableItem, modifier: Modifier = Modifier) {
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSheets(near: Color, far: Color) {
-    val corner = CornerRadius(8.dp.toPx())
-    rotate(FAR_ANGLE) { drawRoundRect(far, cornerRadius = corner) }
-    rotate(NEAR_ANGLE) { drawRoundRect(near, topLeft = Offset(0f, 0f), cornerRadius = corner) }
+private fun DrawScope.drawSheets(near: Color, far: Color) {
+    val corner = CornerRadius(SHEET_CORNER.toPx())
+    val drop = Offset(0f, 2.dp.toPx())
+    rotate(FAR_ANGLE) {
+        drawRoundRect(Color.Black.copy(alpha = SHEET_SHADOW), topLeft = drop, cornerRadius = corner)
+        drawRoundRect(far, cornerRadius = corner)
+    }
+    rotate(NEAR_ANGLE) {
+        drawRoundRect(Color.Black.copy(alpha = SHEET_SHADOW), topLeft = drop, cornerRadius = corner)
+        drawRoundRect(near, cornerRadius = corner)
+        // The edge of a sheet catches the light.
+        drawRect(Color.White.copy(alpha = EDGE_LIGHT), size = size.copy(height = 1.dp.toPx()))
+    }
+}
+
+private fun DrawScope.drawBand(color: Color) {
+    val shade = 8.dp.toPx()
+    drawRect(
+        Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = BAND_SHADE)), -shade, 0f),
+        topLeft = Offset(0f, -shade),
+        size = size.copy(height = shade),
+    )
+    drawRect(Brush.verticalGradient(listOf(lerp(color, Color.White, BAND_LIGHT), color)))
+    drawRect(Color.White.copy(alpha = EDGE_LIGHT * 2), size = size.copy(height = 1.dp.toPx()))
 }
 
 @Composable
@@ -212,7 +242,14 @@ private fun Badge(order: Int, modifier: Modifier = Modifier) {
     }
 }
 
-private val TileShape = RoundedCornerShape(16.dp)
+private val TILE_CORNER = 16.dp
+private val TileShape = RoundedCornerShape(TILE_CORNER)
+private val SHEET_CORNER = 8.dp
+private val SheetShape = RoundedCornerShape(topStart = SHEET_CORNER, topEnd = SHEET_CORNER)
+private const val SHEET_SHADOW = 0.28f
+private const val EDGE_LIGHT = 0.08f
+private const val BAND_SHADE = 0.35f
+private const val BAND_LIGHT = 0.12f
 private const val PICKED_SCALE = 0.88f
 private const val FAR_ANGLE = -4f
 private const val NEAR_ANGLE = 2.5f

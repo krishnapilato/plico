@@ -33,14 +33,18 @@ class TableBenchmark {
 
     @OptIn(ExperimentalMetricApi::class)
     @Test
-    fun scroll() = rule.measureRepeated(
+    fun browse() = rule.measureRepeated(
         packageName = targetAppId,
         metrics = listOf(FrameTimingMetric(), MemoryUsageMetric(MemoryUsageMetric.Mode.Max)),
         compilationMode = CompilationMode.Partial(BaselineProfileMode.UseIfAvailable),
         startupMode = StartupMode.WARM,
         iterations = SCROLLS,
         setupBlock = { openTable() },
-    ) { scrollTable() }
+    ) {
+        // The sample table fits a large screen: the filters and the search are what moves on it.
+        searchTable()
+        scrollTable()
+    }
 
     private companion object {
         const val STARTS = 10

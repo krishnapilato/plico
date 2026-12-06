@@ -1,10 +1,10 @@
-<h1><img src="docs/logo.svg" width="36" alt="" align="top"> PixelPaper</h1>
+<h1><img src="docs/logo.svg" width="28" alt="" align="top"> Plico</h1>
 
 Every page you photograph, on one table. An Android app for people who photograph pages: no account, no cloud, no
 internet permission.
 
-[![Release](https://img.shields.io/github/v/release/krishnapilato/pixelpaper?label=Release&logo=github&style=flat-square&labelColor=1a1b20&color=2b4678&logoColor=adc6ff)](https://github.com/krishnapilato/pixelpaper/releases/latest)
-[![Checks](https://img.shields.io/github/actions/workflow/status/krishnapilato/pixelpaper/android.yml?branch=main&label=Checks&logo=githubactions&style=flat-square&labelColor=1a1b20&logoColor=adc6ff)](https://github.com/krishnapilato/pixelpaper/actions)
+[![Release](https://img.shields.io/github/v/release/krishnapilato/plico?label=Release&logo=github&style=flat-square&labelColor=1a1b20&color=2b4678&logoColor=adc6ff)](https://github.com/krishnapilato/plico/releases/latest)
+[![Checks](https://img.shields.io/github/actions/workflow/status/krishnapilato/plico/android.yml?branch=main&label=Checks&logo=githubactions&style=flat-square&labelColor=1a1b20&logoColor=adc6ff)](https://github.com/krishnapilato/plico/actions)
 ![Android](https://img.shields.io/badge/Android-16%2B-2b4678?style=flat-square&labelColor=1a1b20&logo=android&logoColor=adc6ff)
 
 <p>
@@ -20,9 +20,9 @@ internet permission.
   <img src="docs/screenshots/settings.webp" width="190" alt="Settings">
 </p>
 
-**[Try it on the web](https://krishnapilato.github.io/pixelpaper/)** ·
-**[Download the app](https://github.com/krishnapilato/pixelpaper/releases/latest)** ·
-**[Download the demo](https://github.com/krishnapilato/pixelpaper/releases/latest/download/PixelPaper-demo.apk)**, with
+**[Try it on the web](https://krishnapilato.github.io/plico/)** ·
+**[Download the app](https://github.com/krishnapilato/plico/releases/latest)** ·
+**[Download the demo](https://github.com/krishnapilato/plico/releases/latest/download/Plico-demo.apk)**, with
 sample sheets already on the table. On Google Play it arrives in closed testing in the coming days.
 
 Designed on paper and written by [Khova Krishna Pilato](https://www.linkedin.com/in/khovakrishnapilato/). Why things are
@@ -99,7 +99,6 @@ Any compiler warning, any lint warning, anything unused, any file out of format 
 | `app/` | The app |
 | `benchmark/` | Macrobenchmarks and the baseline profile |
 | `site/` | The web page, with its own [README](site/README.md) |
-| `web/` | The guide published at `/guide/` |
 
 ## License
 

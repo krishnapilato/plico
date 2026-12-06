@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.ui.Place
 import com.khovakrishnapilato.pixelpaper.ui.components.ActionIcon
+import com.khovakrishnapilato.pixelpaper.ui.components.ConfirmDialog
 import com.khovakrishnapilato.pixelpaper.ui.components.DetailsSheet
 import com.khovakrishnapilato.pixelpaper.ui.components.LocalOpenedItem
 import com.khovakrishnapilato.pixelpaper.ui.components.ZoomableImage
@@ -64,6 +65,7 @@ private fun ViewerPager(
 ) {
     val pager = rememberPagerState(initialPage = ids.indexOf(startId).coerceAtLeast(0)) { ids.size }
     var chrome by rememberSaveable { mutableStateOf(true) }
+    var details by remember { mutableStateOf(false) }
     val opened = LocalOpenedItem.current
     val currentIds by rememberUpdatedState(ids)
 
@@ -90,6 +92,7 @@ private fun ViewerPager(
                     shared = model.fromTable && id == shownId,
                     onTap = { chrome = !chrome },
                     onDismiss = onBack,
+                    onLift = { details = true },
                 )
             }
         }
@@ -104,14 +107,26 @@ private fun ViewerPager(
                 shot = current,
                 visible = chrome,
                 onGo = onGo,
+                onDetails = { details = true },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+            val item = current.item
+            if (details && item != null) {
+                DetailsSheet(item, onRename = { model.rename(current, it) }, onDismiss = { details = false })
+            }
         }
     }
 }
 
 @Composable
-private fun ShotPage(model: ViewerViewModel, id: Long, shared: Boolean, onTap: () -> Unit, onDismiss: () -> Unit) {
+private fun ShotPage(
+    model: ViewerViewModel,
+    id: Long,
+    shared: Boolean,
+    onTap: () -> Unit,
+    onDismiss: () -> Unit,
+    onLift: () -> Unit,
+) {
     val shot by remember(model, id) { model.shot(id) }.collectAsStateWithLifecycle(initialValue = null)
     val current = shot ?: return
     ZoomableImage(
@@ -123,13 +138,20 @@ private fun ShotPage(model: ViewerViewModel, id: Long, shared: Boolean, onTap: (
         ),
         onTap = onTap,
         onDismiss = onDismiss,
+        // Only a photograph on the table has details to lift into view.
+        onLift = if (current.item != null) onLift else null,
         modifier = if (shared) Modifier.sharedItem(id) else Modifier,
     )
 }
 
 @Composable
 private fun ViewerTop(visible: Boolean, title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    AnimatedVisibility(visible, modifier, enter = fadeIn(), exit = fadeOut()) {
+    AnimatedVisibility(
+        visible,
+        modifier,
+        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+    ) {
         TopAppBar(
             title = { Text(title, style = MaterialTheme.typography.titleMedium) },
             navigationIcon = { ActionIcon(R.drawable.ic_back, R.string.action_back, onBack) },
@@ -146,28 +168,43 @@ private fun ViewerBottom(
     shot: Shot,
     visible: Boolean,
     onGo: (Place) -> Unit,
+    onDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var details by remember { mutableStateOf(false) }
-    AnimatedVisibility(visible, modifier, enter = fadeIn(), exit = fadeOut()) {
+    var removing by remember { mutableStateOf(false) }
+    if (removing) {
+        ConfirmDialog(
+            title = stringResource(
+                if (model.fromTable) R.string.confirm_trash_title else R.string.confirm_remove_page_title,
+            ),
+            text = stringResource(
+                if (model.fromTable) R.string.confirm_trash_body else R.string.confirm_remove_page_body,
+            ),
+            confirm = stringResource(if (model.fromTable) R.string.action_trash else R.string.viewer_remove_page),
+            onConfirm = { model.remove(shot) },
+            onDismiss = { removing = false },
+        )
+    }
+    AnimatedVisibility(
+        visible,
+        modifier,
+        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+    ) {
         HorizontalFloatingToolbar(expanded = true, modifier = Modifier.navigationBarsPadding().padding(16.dp)) {
             ActionIcon(R.drawable.ic_tune, R.string.viewer_edit, { onGo(model.editorOf(shot)) })
             ActionIcon(R.drawable.ic_rotate, R.string.viewer_rotate, { model.setRecipe(shot, shot.recipe.turned()) })
             ActionIcon(R.drawable.ic_share, R.string.action_share, { model.share(shot) })
             ActionIcon(R.drawable.ic_save, R.string.action_save, { model.save(shot) })
             if (shot.item != null) {
-                ActionIcon(R.drawable.ic_info, R.string.action_details, { details = true })
+                ActionIcon(R.drawable.ic_info, R.string.action_details, onDetails)
             }
             ActionIcon(
                 icon = R.drawable.ic_delete,
                 label = if (model.fromTable) R.string.action_trash else R.string.viewer_remove_page,
-                onClick = { model.remove(shot) },
+                onClick = { removing = true },
             )
         }
-    }
-    val item = shot.item
-    if (details && item != null) {
-        DetailsSheet(item, onRename = { model.rename(shot, it) }, onDismiss = { details = false })
     }
 }
 

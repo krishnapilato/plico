@@ -39,7 +39,7 @@ export function writePdf(title: string, pages: readonly PdfPage[]): Uint8Array<A
 		put(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${pageId(i)} 0 R`).join(' ')}] >>`);
 	});
 	object(3, () => {
-		put(`<< /Title (${title.replace(/[()\\]/g, '\\$&')}) /Creator (PixelPaper) >>`);
+		put(`<< /Title (${title.replace(/[()\\]/g, '\\$&')}) /Creator (Plico) >>`);
 	});
 	for (const [i, page] of pages.entries()) {
 		const id = pageId(i);

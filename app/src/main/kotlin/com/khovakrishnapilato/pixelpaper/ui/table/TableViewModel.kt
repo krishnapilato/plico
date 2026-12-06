@@ -51,7 +51,7 @@ class TableViewModel(private val container: AppContainer, private val saved: Sav
     private val library = container.library
     private val messages = container.messages
 
-    val search = TextFieldState(saved.get<String>(SEARCH).orEmpty())
+    val search = TextFieldState(saved.get<Bundle>(SEARCH)?.getString(SEARCH).orEmpty())
     val filter: StateFlow<TableFilter> = saved.getStateFlow(FILTER, TableFilter.ALL)
     val selection = Selection(saved.get<Bundle>(PICKED)?.getLongArray(PICKED)?.toList().orEmpty())
 
@@ -73,9 +73,11 @@ class TableViewModel(private val container: AppContainer, private val saved: Sav
     val copied: StateFlow<Recipe?> = container.copied
 
     init {
+        // Both are kept only when the system asks: nothing is written while typing or picking.
         saved.setSavedStateProvider(PICKED) {
             Bundle().apply { putLongArray(PICKED, selection.ids.toLongArray()) }
         }
+        saved.setSavedStateProvider(SEARCH) { Bundle().apply { putString(SEARCH, search.text.toString()) } }
     }
 
     fun ready() {

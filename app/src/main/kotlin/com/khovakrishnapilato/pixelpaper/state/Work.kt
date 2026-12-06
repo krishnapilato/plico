@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 data class Progress(@param:StringRes val label: Int, val done: Int = 0, val total: Int = 0)
@@ -47,6 +48,8 @@ class Work(private val scope: CoroutineScope, private val messages: Messages) {
                 messages.post(describe(failure))
             } finally {
                 running.value = null
+                // The finished job no longer holds what it was given, nor the screen that gave it.
+                if (job === coroutineContext.job) job = null
             }
         }
         return true

@@ -51,6 +51,7 @@ import com.khovakrishnapilato.pixelpaper.ui.components.LocalOpenedItem
 import com.khovakrishnapilato.pixelpaper.ui.components.LocalSharedScope
 import com.khovakrishnapilato.pixelpaper.ui.components.OpenedItem
 import com.khovakrishnapilato.pixelpaper.ui.components.WorkOverlay
+import com.khovakrishnapilato.pixelpaper.ui.components.workBlur
 import com.khovakrishnapilato.pixelpaper.ui.document.DocumentScreen
 import com.khovakrishnapilato.pixelpaper.ui.document.DocumentViewModel
 import com.khovakrishnapilato.pixelpaper.ui.editor.EditorScreen
@@ -93,7 +94,7 @@ fun PixelPaperRoot(container: AppContainer, modifier: Modifier = Modifier) {
     // The surface also decides the colour of every text that does not choose one.
     Surface(modifier.fillMaxSize()) {
         Box {
-            Places(container, backStack)
+            Box(Modifier.workBlur(container.work)) { Places(container, backStack) }
             Snackbars(
                 messages = container.messages,
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 88.dp),
@@ -176,7 +177,7 @@ private fun Places(container: AppContainer, backStack: NavBackStack<NavKey>) {
                     }
                     entry<Place.Licenses> { LicensesScreen(back) }
                     // Constant in each build: only the demo keeps the stress test and its screen.
-                    if (BuildConfig.SAMPLES) {
+                    if (BuildConfig.STRESS) {
                         entry<Place.Stress> { container.stress?.let { StressScreen(it, back) } }
                     }
                     entry<Place.Tutorial> {
@@ -215,4 +216,4 @@ private fun Snackbars(messages: Messages, modifier: Modifier = Modifier) {
 }
 
 private const val TIDY_DELAY_MILLIS = 3_000L
-private const val SCALE = 0.94f
+private const val SCALE = 0.96f

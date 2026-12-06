@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-/** Lays sample sheets on an empty table. Only the demo build has the pictures, and only it keeps this code. */
+/** Lays sample sheets on an empty table. The release builds have the pictures; debug and benchmarks do not. */
 internal class Samples(private val container: AppContainer, private val assets: AssetManager) {
     suspend fun lay() {
         if (container.library.count().first() > 0) return

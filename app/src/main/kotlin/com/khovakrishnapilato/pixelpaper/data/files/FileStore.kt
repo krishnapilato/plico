@@ -152,6 +152,6 @@ class FileStore(
 
         /** A name every file system accepts, never empty and never hidden. */
         fun safeName(name: String): String =
-            name.replace(UNSAFE, " ").trim().trimStart('.').take(MAX_NAME).trim().ifEmpty { "PixelPaper" }
+            name.replace(UNSAFE, " ").trim().trimStart('.').take(MAX_NAME).trim().ifEmpty { "Plico" }
     }
 }

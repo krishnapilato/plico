@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.baselineprofile)
+    alias(libs.plugins.screenshot)
 }
 
 val keystore: Properties? = rootProject.file("key.properties").takeIf { it.exists() }?.let { file ->
@@ -26,9 +27,10 @@ android {
         minSdk = 36
         targetSdk = 37
         // Above the last build of the Flutter app, or Play would refuse the update.
-        versionCode = 26120101
+        versionCode = 26120601
         versionName = "1.0.0"
         buildConfigField("boolean", "SAMPLES", "false")
+        buildConfigField("boolean", "STRESS", "false")
     }
 
     androidResources {
@@ -59,6 +61,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // The ready app opens on a table with sample sheets, to try at once; the stress test stays in the demo.
+            buildConfigField("boolean", "SAMPLES", "true")
         }
         // The release build to look at: same code, same shrinking, installed next to the real app.
         create("preview") {
@@ -68,24 +72,25 @@ android {
             applicationIdSuffix = ".preview"
             matchingFallbacks += "release"
         }
-        // To show around: the preview build with sample sheets already on the table.
+        // To show around: the preview build with sample sheets already on the table, and the stress test.
         create("demo") {
             initWith(getByName("preview"))
             applicationIdSuffix = ".demo"
-            buildConfigField("boolean", "SAMPLES", "true")
+            buildConfigField("boolean", "STRESS", "true")
             matchingFallbacks += "release"
         }
         // The builds the benchmark plugin adds must never be installed over the real app either.
         configureEach {
             if (name.startsWith("benchmark") || name.startsWith("nonMinified")) {
-                applicationIdSuffix = ".benchmark"
+                // Measured on the table the ready app opens on: sample sheets to scroll, no stress test.
                 ndk.abiFilters += "x86_64"
             }
         }
     }
 
     // The sheets of the web guide: drawn by a program, not photographs of real documents.
-    sourceSets.named("demo") { assets.directories.add("../site/public/sheets") }
+    sourceSets.matching { it.name in listOf("release", "preview", "demo") || it.name.contains("Release") }
+        .configureEach { assets.directories.add("../site/public/sheets") }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -110,6 +115,9 @@ android {
         resources.excludes +=
             setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/*.version", "/kotlin/**", "DebugProbesKt.bin")
     }
+
+    // Pictures of the screens kept in the repository: a change that moves a pixel shows in the test.
+    experimentalProperties["android.experimental.enableScreenshotTest"] = true
 
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -179,6 +187,11 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.sqlite.bundled.jvm)
+
+    screenshotTestImplementation(platform(libs.compose.bom))
+    screenshotTestImplementation(libs.screenshot.validation.api)
+    screenshotTestImplementation(libs.compose.ui.tooling)
+    screenshotTestImplementation(libs.compose.ui.tooling.preview)
 }
 
 /** What the finished app may weigh, ask for and expose. Anything more fails the build. */
@@ -238,6 +251,14 @@ abstract class CheckBudgets : DefaultTask() {
 }
 
 androidComponents {
+    // The benchmark plugin makes its build types from release after the DSL has run, so the suffix set there is lost:
+    // set here, on the variant, it holds, and a measured build never lands on top of the real app.
+    onVariants { variant ->
+        val type = variant.buildType.orEmpty()
+        if (type.startsWith("benchmark") || type.startsWith("nonMinified")) {
+            variant.applicationId.set("com.khovakrishnapilato.pixelpaper.measured")
+        }
+    }
     onVariants(selector().withBuildType("release")) { variant ->
         val check = tasks.register<CheckBudgets>("checkBudgets") {
             group = "verification"

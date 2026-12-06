@@ -100,6 +100,6 @@ class PdfWriter(private val output: OutputStream, private val title: String) : C
         const val A4_LONG_SIDE = 842.0
         const val FULL_TURN = 360
         const val OFFSET_DIGITS = 10
-        const val PRODUCER = "PixelPaper"
+        const val PRODUCER = "Plico"
     }
 }

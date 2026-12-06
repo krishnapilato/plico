@@ -4,14 +4,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,35 +24,53 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFloatingActionButton
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDropdownMenuItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,16 +82,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
@@ -86,15 +118,16 @@ import com.khovakrishnapilato.pixelpaper.data.db.TableItem
 import com.khovakrishnapilato.pixelpaper.data.files.FileFormat
 import com.khovakrishnapilato.pixelpaper.ui.Place
 import com.khovakrishnapilato.pixelpaper.ui.components.ActionIcon
+import com.khovakrishnapilato.pixelpaper.ui.components.ConfirmDialog
 import com.khovakrishnapilato.pixelpaper.ui.components.EmptyState
-import com.khovakrishnapilato.pixelpaper.ui.components.Halo
 import com.khovakrishnapilato.pixelpaper.ui.components.ItemGrid
+import kotlin.math.roundToInt
 
 /** The main screen, and the only one: photographs and documents together. */
 @Composable
 fun TableScreen(model: TableViewModel, onGo: (Place) -> Unit, modifier: Modifier = Modifier) {
     val items = model.items.collectAsLazyPagingItems()
-    // Scrolling down hides the header and the camera; scrolling up, even a little, brings them back.
+    // Scrolling down hides the search bar; scrolling up, even a little, brings it back.
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     val reading = remember { ReadingDirection() }
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
@@ -106,13 +139,8 @@ fun TableScreen(model: TableViewModel, onGo: (Place) -> Unit, modifier: Modifier
     Scaffold(
         modifier = modifier.nestedScroll(scroll.nestedScrollConnection).nestedScroll(reading),
         contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = {
-            TopAppBar(
-                title = { Brand() },
-                actions = { ActionIcon(R.drawable.ic_settings, R.string.settings_title, { onGo(Place.Settings) }) },
-                scrollBehavior = scroll,
-            )
-        },
+        topBar = { SearchHeader(model.search, scroll, onSettings = { onGo(Place.Settings) }) },
+        floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
             CameraButton(visible = !selecting && !typing && !reading.down, onClick = { onGo(Place.Camera) })
         },
@@ -144,37 +172,127 @@ private class ReadingDirection : NestedScrollConnection {
     }
 }
 
+/**
+ * The search bar of a Google app: a pill with the mark at the start and the account place at the end, that slides
+ * away under the status bar while reading and comes back at the first scroll up. Typing filters the table in place.
+ */
 @Composable
-private fun Brand() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(R.drawable.logo), contentDescription = null, modifier = Modifier.size(32.dp))
-        Spacer(Modifier.width(12.dp))
-        Text(stringResource(R.string.app_name))
+private fun SearchHeader(state: TextFieldState, scroll: TopAppBarScrollBehavior, onSettings: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .background(scheme.surface)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .clipToBounds()
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                // Read while laying out, never while composing: hiding the bar redraws nothing else.
+                scroll.state.heightOffsetLimit = -placeable.height.toFloat()
+                val offset = scroll.state.heightOffset.roundToInt()
+                layout(placeable.width, (placeable.height + offset).coerceAtLeast(0)) { placeable.place(0, offset) }
+            },
+    ) {
+        SearchPill(state, onSettings, Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp))
     }
 }
 
 @Composable
+internal fun SearchPill(state: TextFieldState, onSettings: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val focus = LocalFocusManager.current
+    val style = MaterialTheme.typography.bodyLarge
+    val typing = remember { MutableInteractionSource() }
+    // While typing the settings step aside; the mark stays where it is.
+    val searching by typing.collectIsFocusedAsState()
+    Surface(
+        shape = CircleShape,
+        color = scheme.surfaceContainerHigh,
+        modifier = modifier.fillMaxWidth().height(56.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp, end = 6.dp)) {
+            // The mark alone, in the colour of the theme: no tile behind it.
+            Icon(
+                painterResource(R.drawable.logo),
+                contentDescription = null,
+                tint = scheme.primary,
+                modifier = Modifier.padding(start = 8.dp, end = 6.dp).size(28.dp),
+            )
+            Spacer(Modifier.width(14.dp))
+            BasicTextField(
+                interactionSource = typing,
+                state = state,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                textStyle = style.copy(color = scheme.onSurface),
+                cursorBrush = SolidColor(scheme.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                onKeyboardAction = { focus.clearFocus() },
+                decorator = { field ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (state.text.isEmpty()) {
+                            Text(stringResource(R.string.table_search), style = style, color = scheme.onSurfaceVariant)
+                        }
+                        field()
+                    }
+                },
+                modifier = Modifier.weight(1f).testTag("search"),
+            )
+            AnimatedVisibility(
+                visible = state.text.isNotEmpty(),
+                enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+            ) {
+                ActionIcon(R.drawable.ic_close, R.string.table_search_clear, { state.clearText() })
+            }
+            // Where a Google app keeps the account: here, the settings, a bare icon on the pill.
+            AnimatedVisibility(visible = !searching, enter = besideIn(), exit = besideOut()) {
+                IconButton(
+                    onClick = onSettings,
+                    shapes = IconButtonDefaults.shapes(),
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = scheme.onSurfaceVariant),
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_settings),
+                        stringResource(R.string.settings_title),
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun besideIn() = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
+    expandHorizontally(MaterialTheme.motionScheme.fastSpatialSpec())
+
+@Composable
+private fun besideOut() = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+    shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec())
+
+/** The main action: still, in the middle, and saying what it does. */
+@Composable
 private fun CameraButton(visible: Boolean, onClick: () -> Unit) {
+    val motion = MaterialTheme.motionScheme
+    val scheme = MaterialTheme.colorScheme
     AnimatedVisibility(
         visible = visible,
         // Below the edge of the screen, and back.
-        enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it * 2 } + fadeIn(),
-        exit = slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it * 2 } + fadeOut(),
+        enter = slideInVertically(motion.defaultSpatialSpec()) { it * 2 } + fadeIn(motion.defaultEffectsSpec()),
+        exit = slideOutVertically(motion.fastSpatialSpec()) { it * 2 } + fadeOut(motion.fastEffectsSpec()),
     ) {
-        Halo(MaterialTheme.colorScheme.primary) {
-            MediumFloatingActionButton(
-                onClick = onClick,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.testTag("camera"),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_camera),
-                    contentDescription = stringResource(R.string.table_camera),
-                    modifier = Modifier.size(FloatingActionButtonDefaults.MediumIconSize),
-                )
-            }
-        }
+        ExtendedFloatingActionButton(
+            text = { Text(stringResource(R.string.table_camera)) },
+            icon = { Icon(painterResource(R.drawable.ic_camera), contentDescription = null) },
+            onClick = onClick,
+            // Flat and bright: the one thing on the table in full colour, with no shadow or glow.
+            containerColor = scheme.primary,
+            contentColor = scheme.onPrimary,
+            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+            modifier = Modifier.testTag("camera"),
+        )
     }
 }
 
@@ -248,25 +366,52 @@ private fun rememberPhotoPicker(model: TableViewModel): () -> Unit {
     return { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 }
 
+/** One row: what the table shows as round labelled switches, then the order and a way to bring more in. */
 @Composable
 private fun TableHeader(model: TableViewModel, sort: TableSort, onImportPhotos: () -> Unit) {
     val filter by model.filter.collectAsStateWithLifecycle()
-    Column(Modifier.padding(bottom = 8.dp)) {
-        SearchField(model.search)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 8.dp),
-        ) {
-            TableFilter.entries.forEach { option ->
-                FilterChip(
-                    selected = option == filter,
-                    onClick = { model.setFilter(option) },
-                    label = { Text(stringResource(option.label)) },
-                )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp, end = 4.dp, bottom = 10.dp),
+    ) {
+        FilterGroup(filter, model::setFilter, Modifier.weight(1f))
+        SortMenu(sort, model::setSort)
+        ImportMenu(onImportPhotos, model::import)
+    }
+}
+
+@Composable
+internal fun FilterGroup(filter: TableFilter, onFilter: (TableFilter) -> Unit, modifier: Modifier = Modifier) {
+    val round = ToggleButtonShapes(CircleShape, CircleShape, CircleShape)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        // On a narrow phone the last one slides under the order rather than squeezing the others.
+        modifier = modifier.horizontalScroll(rememberScrollState()),
+    ) {
+        TableFilter.entries.forEach { option ->
+            val checked = option == filter
+            ToggleButton(
+                checked = checked,
+                onCheckedChange = { onFilter(option) },
+                shapes = round,
+                colors = ToggleButtonDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+                contentPadding = PaddingValues(horizontal = 14.dp),
+                modifier = Modifier.height(40.dp).semantics { role = Role.RadioButton },
+            ) {
+                // The icon marks only the one that is chosen, as a filter chip does.
+                AnimatedVisibility(visible = checked, enter = besideIn(), exit = besideOut()) {
+                    Icon(
+                        painterResource(option.icon),
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 6.dp).size(18.dp),
+                    )
+                }
+                Text(stringResource(option.label), maxLines = 1)
             }
-            SortMenu(sort, model::setSort)
-            ImportMenu(onImportPhotos, model::import)
         }
     }
 }
@@ -278,6 +423,13 @@ private val TableFilter.label: Int
         TableFilter.DOCUMENTS -> R.string.table_documents
     }
 
+private val TableFilter.icon: Int
+    get() = when (this) {
+        TableFilter.ALL -> R.drawable.ic_grid
+        TableFilter.PHOTOS -> R.drawable.ic_image
+        TableFilter.DOCUMENTS -> R.drawable.ic_document
+    }
+
 private val TableSort.label: Int
     get() = when (this) {
         TableSort.NEWEST -> R.string.sort_newest
@@ -286,46 +438,34 @@ private val TableSort.label: Int
         TableSort.LARGEST -> R.string.sort_largest
     }
 
-@Composable
-private fun SearchField(state: TextFieldState) {
-    TextField(
-        state = state,
-        lineLimits = TextFieldLineLimits.SingleLine,
-        placeholder = { Text(stringResource(R.string.table_search)) },
-        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-        trailingIcon = {
-            if (state.text.isNotEmpty()) {
-                ActionIcon(R.drawable.ic_close, R.string.table_search_clear, { state.clearText() })
-            }
-        },
-        shape = CircleShape,
-        colors = TextFieldDefaults.colors(
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
+/** The order behind its icon; the menu is the grouped one of Android 17 and says which is chosen. */
 @Composable
 private fun SortMenu(sort: TableSort, onSort: (TableSort) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         ActionIcon(R.drawable.ic_sort, R.string.table_sort, { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            TableSort.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(option.label)) },
-                    trailingIcon = {
-                        if (option == sort) Icon(painterResource(R.drawable.ic_check), contentDescription = null)
-                    },
-                    onClick = {
-                        open = false
-                        onSort(option)
-                    },
-                )
+        DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                MenuDefaults.DropdownMenuGroupLabel { Text(stringResource(R.string.table_sort_by)) }
+                val options = TableSort.entries
+                options.forEachIndexed { index, option ->
+                    SelectableDropdownMenuItem(
+                        selected = option == sort,
+                        onClick = {
+                            open = false
+                            onSort(option)
+                        },
+                        text = { Text(stringResource(option.label)) },
+                        shapes = MenuDefaults.itemShape(index, options.size),
+                        selectedLeadingIcon = {
+                            Icon(
+                                painterResource(R.drawable.ic_check),
+                                contentDescription = null,
+                                modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                            )
+                        },
+                    )
+                }
             }
         }
     }
@@ -336,24 +476,45 @@ private fun ImportMenu(onImportPhotos: () -> Unit, onImport: (List<android.net.U
     var open by remember { mutableStateOf(false) }
     val pdfs = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), onImport)
     Box {
-        ActionIcon(R.drawable.ic_add, R.string.table_import, { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.table_import_photos)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_image), contentDescription = null) },
-                onClick = {
-                    open = false
-                    onImportPhotos()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.table_import_pdf)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_document), contentDescription = null) },
-                onClick = {
-                    open = false
-                    pdfs.launch(arrayOf(FileFormat.PDF.mimeType))
-                },
-            )
+        FilledTonalIconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
+            Icon(painterResource(R.drawable.ic_add), stringResource(R.string.table_import))
+        }
+        DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                MenuDefaults.DropdownMenuGroupLabel { Text(stringResource(R.string.table_bring_in)) }
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.table_import_photos)) },
+                    supportingText = { Text(stringResource(R.string.table_import_photos_body)) },
+                    leadingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_image),
+                            contentDescription = null,
+                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                        )
+                    },
+                    shape = MenuDefaults.itemShape(0, 2).shape,
+                    onClick = {
+                        open = false
+                        onImportPhotos()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.table_import_pdf)) },
+                    supportingText = { Text(stringResource(R.string.table_import_pdf_body)) },
+                    leadingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_document),
+                            contentDescription = null,
+                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                        )
+                    },
+                    shape = MenuDefaults.itemShape(1, 2).shape,
+                    onClick = {
+                        open = false
+                        pdfs.launch(arrayOf(FileFormat.PDF.mimeType))
+                    },
+                )
+            }
         }
     }
 }
@@ -366,19 +527,33 @@ private fun SelectionBar(
     modifier: Modifier = Modifier,
 ) {
     val copied by model.copied.collectAsStateWithLifecycle()
+    var confirming by remember { mutableStateOf(false) }
+    if (confirming) {
+        ConfirmDialog(
+            title = stringResource(R.string.confirm_trash_title),
+            text = stringResource(R.string.confirm_trash_body),
+            confirm = stringResource(R.string.action_trash),
+            onConfirm = model::trash,
+            onDismiss = { confirming = false },
+        )
+    }
     // The number stays while the bar slides away.
     var shown by remember { mutableStateOf(0) }
     LaunchedEffect(model.selection.size) { if (model.selection.size > 0) shown = model.selection.size }
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it } + fadeIn(),
-        exit = slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it } + fadeOut(),
+        enter =
+            slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it } +
+                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit =
+            slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it } +
+                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         modifier = modifier.padding(bottom = 16.dp),
     ) {
         HorizontalFloatingToolbar(
             expanded = true,
             floatingActionButton = {
-                androidx.compose.material3.FloatingToolbarDefaults.VibrantFloatingActionButton(
+                FloatingToolbarDefaults.VibrantFloatingActionButton(
                     onClick = { model.createPdf { onGo(Place.Document(it)) } },
                     modifier = Modifier.testTag("create"),
                 ) {
@@ -394,7 +569,7 @@ private fun SelectionBar(
             )
             if (copied != null) ActionIcon(R.drawable.ic_paste, R.string.editor_paste, model::paste)
             ActionIcon(R.drawable.ic_share, R.string.action_share, model::share)
-            ActionIcon(R.drawable.ic_delete, R.string.action_trash, model::trash)
+            ActionIcon(R.drawable.ic_delete, R.string.action_trash, { confirming = true })
         }
     }
 }

@@ -12,6 +12,7 @@ class BaselineProfileGenerator {
     fun generate() = rule.collect(packageName = targetAppId, includeInStartupProfile = true) {
         openTable()
         scrollTable()
+        searchTable()
         visitSettings()
     }
 }

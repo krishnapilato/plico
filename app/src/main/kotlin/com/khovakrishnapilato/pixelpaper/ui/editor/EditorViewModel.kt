@@ -12,12 +12,14 @@ import androidx.lifecycle.viewModelScope
 import com.khovakrishnapilato.pixelpaper.AppContainer
 import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.data.Limits
+import com.khovakrishnapilato.pixelpaper.data.edit.Corners
 import com.khovakrishnapilato.pixelpaper.data.edit.DraftStore
 import com.khovakrishnapilato.pixelpaper.data.edit.Edit
 import com.khovakrishnapilato.pixelpaper.data.edit.EditHistory
 import com.khovakrishnapilato.pixelpaper.data.edit.Mark
 import com.khovakrishnapilato.pixelpaper.data.edit.MarkTool
 import com.khovakrishnapilato.pixelpaper.data.edit.Recipe
+import com.khovakrishnapilato.pixelpaper.media.PageFinder
 import com.khovakrishnapilato.pixelpaper.media.PaperMap
 import com.khovakrishnapilato.pixelpaper.state.Work
 import com.khovakrishnapilato.pixelpaper.ui.viewer.DocumentSource
@@ -51,6 +53,10 @@ class EditorViewModel(private val container: AppContainer, private val source: S
     private var history by mutableStateOf(EditHistory.of(Edit()))
     private var draft by mutableStateOf<Edit?>(null)
     private var failed by mutableStateOf(false)
+
+    /** The sheet as it was found in the photograph, offered as the first corners of the perspective. */
+    var foundPage by mutableStateOf<Corners?>(null)
+        private set
 
     var tab by mutableStateOf(EditorTab.CROP)
     var perspective by mutableStateOf(false)
@@ -111,6 +117,10 @@ class EditorViewModel(private val container: AppContainer, private val source: S
             history = if (draft == null || draft == saved) EditHistory.of(saved) else EditHistory.of(saved).push(draft)
             if (history.isChanged) container.messages.post(R.string.editor_restored)
             negative = Negative(bitmap, paper)
+            // Found on the picture as decoded: only worth offering while the recipe has not turned it.
+            if (shot.recipe.rotation == 0 && !shot.recipe.mirrored) {
+                foundPage = withContext(Dispatchers.IO) { PageFinder.of(File(shot.path)) }
+            }
         } catch (failure: IOException) {
             container.messages.post(Work.describe(failure))
             failed = true

@@ -81,7 +81,7 @@ class AppContainer(app: Application) {
     suspend fun preview(thumbnail: Thumbnail): File = thumbnails.get(thumbnail)
 
     /** Only the demo has one. */
-    val stress: StressTest? = if (BuildConfig.SAMPLES) StressTest(this, app.assets) else null
+    val stress: StressTest? = if (BuildConfig.STRESS) StressTest(this, app.assets) else null
 
     fun pictureLoader(context: PlatformContext): ImageLoader = pictureLoader(context, thumbnails, renderer, io)
 }

@@ -1,7 +1,10 @@
 package com.khovakrishnapilato.pixelpaper.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
@@ -14,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,8 +52,11 @@ fun ZoomableImage(
     modifier: Modifier = Modifier,
     onTap: () -> Unit = {},
     onDismiss: () -> Unit = {},
+    /** A swipe up, when there is something to show from below; without it, up closes too. */
+    onLift: (() -> Unit)? = null,
 ) {
-    val away = remember(path) { Animatable(0f) }
+    // Plain state while the finger drags it: no coroutine per movement, only one for the way back.
+    val away = remember(path) { mutableFloatStateOf(0f) }
     val zoom = remember(path) { ZoomState() }
     val scope = rememberCoroutineScope()
     val close by remember(zoom) { derivedStateOf { zoom.scale > CLOSE } }
@@ -74,14 +81,14 @@ fun ZoomableImage(
                         val event = awaitPointerEvent()
                         val change = event.changes.first()
                         val moved = change.position - down.position
-                        // One finger on a photograph at rest: sideways belongs to the pager, up and down closes it.
+                        // One finger on a photograph at rest: sideways belongs to the pager, down closes it, up shows more.
                         if (!leaving && event.changes.size == 1 && zoom.scale == 1f &&
                             abs(moved.y) > viewConfiguration.touchSlop && abs(moved.y) > abs(moved.x) * 2
                         ) {
                             leaving = true
                         }
                         if (leaving) {
-                            scope.launch { away.snapTo(moved.y) }
+                            away.floatValue = moved.y
                             change.consume()
                         } else if (event.changes.size > 1 || zoom.scale > 1f) {
                             val centroid = event.calculateCentroid(useCurrent = false)
@@ -94,17 +101,29 @@ fun ZoomableImage(
                         }
                     } while (event.changes.any { it.pressed })
                     if (leaving) {
-                        if (abs(away.value) > size.height * LEAVE) {
+                        val far = abs(away.floatValue) > size.height * LEAVE
+                        if (far && away.floatValue < 0f && onLift != null) {
+                            onLift()
+                            scope.launch {
+                                animate(away.floatValue, 0f, animationSpec = Settle) { value, _ ->
+                                    away.floatValue = value
+                                }
+                            }
+                        } else if (far) {
                             onDismiss()
                         } else {
-                            scope.launch { away.animateTo(0f) }
+                            scope.launch {
+                                animate(away.floatValue, 0f, animationSpec = Settle) { value, _ ->
+                                    away.floatValue = value
+                                }
+                            }
                         }
                     }
                 }
             }
             .graphicsLayer {
-                translationY = away.value
-                val shrink = 1f - min(abs(away.value) / size.height.coerceAtLeast(1f), 1f) * SHRINK
+                translationY = away.floatValue
+                val shrink = 1f - min(abs(away.floatValue) / size.height.coerceAtLeast(1f), 1f) * SHRINK
                 scaleX = shrink
                 scaleY = shrink
             },
@@ -163,7 +182,7 @@ class ZoomState {
         val startScale = scale
         val startOffset = offset
         val progress = Animatable(0f, Float.VectorConverter)
-        progress.animateTo(1f) {
+        progress.animateTo(1f, Settle) {
             scale = startScale + (target - startScale) * value
             offset = startOffset + (end - startOffset) * value
         }
@@ -182,6 +201,9 @@ class ZoomState {
 }
 
 private const val CLOSE = 1.6f
+
+/** Soft and without a bounce: the photograph settles where it belongs. */
+private val Settle = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
 
 /** Past this share of the height the photograph is let go. */
 private const val LEAVE = 0.14f

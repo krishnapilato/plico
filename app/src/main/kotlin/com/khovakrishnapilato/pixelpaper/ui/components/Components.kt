@@ -3,6 +3,8 @@ package com.khovakrishnapilato.pixelpaper.ui.components
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -10,21 +12,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,7 +49,6 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.khovakrishnapilato.pixelpaper.R
-import com.khovakrishnapilato.pixelpaper.data.Limits
 import com.khovakrishnapilato.pixelpaper.state.Progress
 import com.khovakrishnapilato.pixelpaper.state.Work
 
@@ -124,32 +124,10 @@ fun ConfirmDialog(title: String, text: String, confirm: String, onConfirm: () ->
     )
 }
 
-@Composable
-fun RenameDialog(title: String, initial: String, onRename: (String) -> Unit, onDismiss: () -> Unit) {
-    val field = rememberTextFieldState(initial)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            OutlinedTextField(
-                state = field,
-                lineLimits = TextFieldLineLimits.SingleLine,
-                placeholder = { Text(stringResource(R.string.untitled)) },
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onRename(field.text.take(Limits.TITLE_LENGTH).toString())
-                    onDismiss()
-                },
-            ) { Text(stringResource(R.string.action_done)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
-}
-
-/** The loading indicator of Material over everything, while a long job runs. */
+/**
+ * A long job over everything: what lies below is blurred (see [workBlur]), and in the middle sits the loading
+ * indicator of Android with a soft line on what is happening.
+ */
 @Composable
 fun WorkOverlay(work: Work, modifier: Modifier = Modifier) {
     val progress by work.progress.collectAsStateWithLifecycle()
@@ -158,7 +136,7 @@ fun WorkOverlay(work: Work, modifier: Modifier = Modifier) {
     progress?.let { last = it }
     AnimatedVisibility(
         visible = progress != null,
-        enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
         exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
         modifier = modifier,
     ) {
@@ -170,36 +148,77 @@ fun WorkOverlay(work: Work, modifier: Modifier = Modifier) {
                 .background(MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM))
                 .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().consumeAll() } },
         ) {
-            last?.let { WorkCard(it, work::cancel) }
+            last?.let { WorkMessage(it, work::cancel) }
         }
     }
+}
+
+/** Blurs what lies under a running job; with nothing running it costs nothing. */
+@Composable
+fun Modifier.workBlur(work: Work): Modifier {
+    val busy by work.progress.collectAsStateWithLifecycle()
+    val radius by animateDpAsState(
+        targetValue = if (busy != null) BLUR else 0.dp,
+        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        label = "blur",
+    )
+    return if (radius > 0.dp) blur(radius) else this
 }
 
 private fun androidx.compose.ui.input.pointer.PointerEvent.consumeAll() = changes.forEach { it.consume() }
 
 @Composable
-private fun WorkCard(progress: Progress, onCancel: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(32.dp),
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+internal fun WorkMessage(progress: Progress, onCancel: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .widthIn(max = 320.dp)
+            .padding(32.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            modifier = Modifier.widthIn(min = 240.dp).padding(28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            ContainedLoadingIndicator(Modifier.size(72.dp))
-            Text(stringResource(progress.label), style = MaterialTheme.typography.titleMedium)
-            if (progress.total > 1) {
-                Text(
-                    stringResource(R.string.work_count, progress.done, progress.total),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
+        LoadingIndicator(Modifier.size(96.dp))
+        Text(
+            text = stringResource(progress.label),
+            style = MaterialTheme.typography.headlineSmall,
+            color = scheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Text(
+            text = stringResource(hintOf(progress.label)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = scheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        if (progress.total > 1) {
+            val share by animateFloatAsState(
+                targetValue = progress.done.toFloat() / progress.total,
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                label = "share",
+            )
+            LinearWavyProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            Text(
+                stringResource(R.string.work_count, progress.done, progress.total),
+                style = MaterialTheme.typography.labelLarge,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+        TextButton(onClick = onCancel, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(R.string.action_cancel))
         }
     }
 }
 
-private const val SCRIM = 0.6f
+@StringRes
+private fun hintOf(@StringRes label: Int): Int = when (label) {
+    R.string.work_creating -> R.string.work_creating_hint
+    R.string.work_importing -> R.string.work_importing_hint
+    R.string.work_preparing -> R.string.work_preparing_hint
+    R.string.work_saving -> R.string.work_saving_hint
+    else -> R.string.work_hint
+}
+
+private val BLUR = 24.dp
+private const val SCRIM = 0.4f

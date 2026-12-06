@@ -4,15 +4,20 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -23,19 +28,20 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -78,7 +84,7 @@ fun SettingsScreen(
             item(key = "library") { LibraryGroup(model, onGo) }
             item(key = "look") { LookGroup(model) }
             item(key = "about") { AboutGroup(onGo) }
-            if (BuildConfig.SAMPLES) {
+            if (BuildConfig.STRESS) {
                 item(key = "demo") {
                     Group(stringResource(R.string.stress_group)) {
                         Row(
@@ -183,7 +189,8 @@ private fun AboutGroup(onGo: (Place) -> Unit) {
             text = "${stringResource(R.string.settings_author)}\n${stringResource(R.string.settings_author_body)}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
         )
         Socials()
     }
@@ -226,7 +233,7 @@ private fun Row(
         onClick = onClick,
         shapes = ListItemDefaults.segmentedShapes(place, count),
         colors = rowColors(),
-        leadingContent = { Icon(painterResource(icon), contentDescription = null) },
+        leadingContent = { RowIcon(icon) },
         supportingContent = body?.let { { Text(it) } },
     ) { Text(title) }
 }
@@ -246,21 +253,41 @@ private fun ToggleRow(
         onCheckedChange = onChange,
         shapes = ListItemDefaults.segmentedShapes(place, count),
         colors = rowColors(),
-        leadingContent = { Icon(painterResource(icon), contentDescription = null) },
+        leadingContent = { RowIcon(icon) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         supportingContent = { Text(body) },
     ) { Text(title) }
 }
 
+/** The icon of a row as Android 17 settings draw it: in a round tonal place of its own. */
+@Composable
+private fun RowIcon(@DrawableRes icon: Int) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(40.dp)
+            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
 @Composable
 fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            TopAppBar(
+            LargeFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.settings_licenses)) },
                 navigationIcon = { ActionIcon(R.drawable.ic_back, R.string.action_back, onBack) },
+                scrollBehavior = scroll,
             )
         },
     ) { padding ->
@@ -292,8 +319,8 @@ fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 private fun Socials() {
     val context = LocalContext.current
     androidx.compose.foundation.layout.Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
     ) {
         SOCIALS.forEach { (icon, label, address) ->
             ActionIcon(icon, label, {
@@ -310,7 +337,7 @@ private fun Socials() {
 private data class Social(@param:DrawableRes val icon: Int, @param:StringRes val label: Int, val address: String)
 
 private val SOCIALS = listOf(
-    Social(R.drawable.ic_instagram, R.string.social_instagram, "https://www.instagram.com/khovakrishna.pilato/"),
+    Social(R.drawable.ic_instagram, R.string.social_instagram, "https://www.instagram.com/khovakrishnapilato/"),
     Social(R.drawable.ic_linkedin, R.string.social_linkedin, "https://www.linkedin.com/in/khovakrishnapilato/"),
     Social(R.drawable.ic_github, R.string.social_github, "https://github.com/krishnapilato"),
     Social(R.drawable.ic_mail, R.string.social_email, "mailto:krishnak.pilato@gmail.com"),

@@ -23,8 +23,15 @@ import com.khovakrishnapilato.pixelpaper.AppContainer
 import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.data.Folio
 import com.khovakrishnapilato.pixelpaper.data.Preference
+import com.khovakrishnapilato.pixelpaper.data.edit.Crop
+import com.khovakrishnapilato.pixelpaper.data.edit.Recipe
+import com.khovakrishnapilato.pixelpaper.media.PageFinder
+import com.khovakrishnapilato.pixelpaper.state.Message
+import com.khovakrishnapilato.pixelpaper.state.UiText
 import com.khovakrishnapilato.pixelpaper.state.Work
+import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +40,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** The last shot, as the screen needs it: which row, which file. */
@@ -136,8 +144,26 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         val title = if (stored.shelfmark.isEmpty()) "" else folio.label(stored.shelfmark)
         val id = container.library.add(file, title)
         if (title.isNotEmpty()) container.settings.setShelfmark(stored.shelfmark, folio.next.side)
-        val path = container.library.find(id)?.path ?: return
+        val item = container.library.find(id) ?: return
+        val path = item.path ?: return
         current.update { it.copy(shots = it.shots + 1, last = LastShot(id, path)) }
+        squareUp(id, File(path), item.recipe)
+    }
+
+    /** A page found on a darker ground is laid flat at once; the message can take it back. */
+    private suspend fun squareUp(id: Long, file: File, recipe: Recipe) {
+        // The shot is already kept: a picture that cannot be read again here is only left as it was.
+        val corners = try {
+            withContext(Dispatchers.Default) { PageFinder.of(file) }
+        } catch (_: IOException) {
+            null
+        } ?: return
+        container.library.setItemRecipe(id, recipe.copy(corners = corners, crop = Crop()))
+        container.messages.post(
+            Message(UiText.Plain(R.string.camera_squared)) {
+                container.library.setItemRecipe(id, recipe)
+            },
+        )
     }
 
     fun setShelfmark(shelfmark: String, folio: String) {

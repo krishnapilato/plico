@@ -1,25 +1,37 @@
 package com.khovakrishnapilato.pixelpaper.ui.document
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khovakrishnapilato.pixelpaper.AppContainer
 import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.data.Limits
 import com.khovakrishnapilato.pixelpaper.data.db.ItemEntity
+import com.khovakrishnapilato.pixelpaper.data.db.ItemKind
 import com.khovakrishnapilato.pixelpaper.data.db.PageEntity
 import com.khovakrishnapilato.pixelpaper.data.files.FileFormat
 import com.khovakrishnapilato.pixelpaper.media.PdfPages
+import com.khovakrishnapilato.pixelpaper.media.PdfWeight
 import com.khovakrishnapilato.pixelpaper.state.Delivery
 import com.khovakrishnapilato.pixelpaper.state.Message
 import com.khovakrishnapilato.pixelpaper.state.UiText
 import com.khovakrishnapilato.pixelpaper.ui.formatDate
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -37,6 +49,24 @@ class DocumentViewModel(private val container: AppContainer, private val id: Lon
     val state: StateFlow<DocumentState?> = combine(library.item(id), library.pages(id)) { item, pages ->
         if (item == null || item.deletedAt != null) DocumentState.Gone else DocumentState.Open(item, pages)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MILLIS), null)
+
+    /** The weight of the PDF a document makes, as it is and lighter; worked out again when its pages change. */
+    @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+    val weight: StateFlow<PdfWeight?> = library.pages(id)
+        .map { pages -> pages.map { File(it.path) to it.recipe } }
+        .distinctUntilChanged()
+        .debounce(WEIGHT_DELAY_MILLIS)
+        .mapLatest { pages ->
+            try {
+                container.exporter.estimate(pages)
+            } catch (_: IOException) {
+                null
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MILLIS), null)
+
+    /** The PDF is made lighter: smaller pictures, compressed more. */
+    var lighter by mutableStateOf(false)
 
     fun rename(title: String) {
         viewModelScope.launch { library.rename(id, title) }
@@ -96,7 +126,7 @@ class DocumentViewModel(private val container: AppContainer, private val id: Lon
             label = R.string.work_creating,
             minimumMillis = Limits.LOADING_MILLIS,
             onDone = { container.handover.offer(deliver(it)) },
-        ) { report -> container.exporter.export(item, nameOf(item), report) }
+        ) { report -> container.exporter.export(item, nameOf(item), lighter && item.kind == ItemKind.ALBUM, report) }
     }
 
     private fun nameOf(item: ItemEntity): String = item.title.ifEmpty { formatDate(item.createdAt) }
@@ -105,5 +135,6 @@ class DocumentViewModel(private val container: AppContainer, private val id: Lon
         const val STOP_MILLIS = 5_000L
         const val PAGE_QUALITY = 95
         const val SPACE_FACTOR = 4
+        const val WEIGHT_DELAY_MILLIS = 600L
     }
 }

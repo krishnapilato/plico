@@ -73,7 +73,7 @@ class FileStoreTest {
     @Test
     fun `makes names that every file system accepts`() {
         assertEquals("a b", FileStore.safeName("a/b"))
-        assertEquals("PixelPaper", FileStore.safeName(" ../ "))
+        assertEquals("Plico", FileStore.safeName(" ../ "))
         assertFalse(FileStore.safeName("x".repeat(500)).length > 80)
     }
 

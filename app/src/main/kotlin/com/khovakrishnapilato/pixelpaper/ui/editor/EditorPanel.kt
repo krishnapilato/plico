@@ -131,7 +131,7 @@ private fun CropPanel(model: EditorViewModel) {
                 onClick = {
                     model.perspective = !model.perspective
                     if (model.perspective && model.recipe.corners == null) {
-                        model.apply { it.copy(corners = Corners.INSET, crop = Crop()) }
+                        model.apply { it.copy(corners = model.foundPage ?: Corners.INSET, crop = Crop()) }
                     }
                 },
                 label = { Text(stringResource(R.string.editor_perspective)) },

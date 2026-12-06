@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -47,7 +47,7 @@ private enum class Confirm { SELECTED, ALL }
 @Composable
 fun TrashScreen(model: TrashViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val items = model.items.collectAsLazyPagingItems()
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val selecting by remember { derivedStateOf { model.selection.isActive } }
     var confirm by remember { mutableStateOf<Confirm?>(null) }
     val now = remember { System.currentTimeMillis() }
@@ -59,7 +59,7 @@ fun TrashScreen(model: TrashViewModel, onBack: () -> Unit, modifier: Modifier = 
         modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            TopAppBar(
+            LargeFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.trash_title)) },
                 navigationIcon = { ActionIcon(R.drawable.ic_back, R.string.action_back, onBack) },
                 actions = {
@@ -132,8 +132,12 @@ fun TrashScreen(model: TrashViewModel, onBack: () -> Unit, modifier: Modifier = 
 private fun TrashBar(model: TrashViewModel, visible: Boolean, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it } + fadeIn(),
-        exit = slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it } + fadeOut(),
+        enter =
+            slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it } +
+                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit =
+            slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it } +
+                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         modifier = modifier.padding(bottom = 16.dp),
     ) {
         HorizontalFloatingToolbar(expanded = true) {

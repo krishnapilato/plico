@@ -1,8 +1,8 @@
-# The PixelPaper page
+# The Plico page
 
 One table where sheets are picked up, gathered, put in order, adjusted and handed over. English, dark, no navigation
 and no footer: a banner steps aside while you read on and comes back when you turn back. Published at
-<https://krishnapilato.github.io/pixelpaper/>.
+<https://krishnapilato.github.io/plico/>.
 
 ## Run
 
@@ -10,7 +10,7 @@ and no footer: a banner steps aside while you read on and comes back when you tu
     npm run dev        # http://localhost:4321
     npm run ci         # types, lint, format, unused code, build, size budgets, browser tests
 
-On GitHub Pages the site lives in a folder: `SITE_BASE=/pixelpaper npm run build`.
+On GitHub Pages the site lives in a folder: `SITE_BASE=/plico npm run build`.
 
 ## What is real, and what is drawn
 

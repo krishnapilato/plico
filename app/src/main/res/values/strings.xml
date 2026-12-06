@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">PixelPaper</string>
+    <string name="app_name" translatable="false">Plico</string>
 
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
@@ -17,16 +17,20 @@
     <string name="action_select">Select</string>
     <string name="action_done">Done</string>
 
-    <string name="table_camera">Open camera</string>
+    <string name="table_camera">Take a new photo</string>
     <string name="table_import">Import</string>
     <string name="table_import_photos">Photos from this phone</string>
     <string name="table_import_pdf">PDF files</string>
-    <string name="table_search">Search names and folders</string>
+    <string name="table_search">Search in Plico</string>
+    <string name="table_import_photos_body">Pick from the gallery</string>
+    <string name="table_import_pdf_body">From files or downloads</string>
+    <string name="table_sort">Sort</string>
+    <string name="table_sort_by">Sort by</string>
+    <string name="table_bring_in">Bring in</string>
     <string name="table_search_clear">Clear search</string>
     <string name="table_all">All</string>
     <string name="table_photos">Photos</string>
     <string name="table_documents">Documents</string>
-    <string name="table_sort">Sort</string>
     <string name="sort_newest">Newest first</string>
     <string name="sort_oldest">Oldest first</string>
     <string name="sort_name">Name</string>
@@ -74,6 +78,11 @@
     <string name="work_preparing">Preparing the copy</string>
     <string name="work_saving">Saving</string>
     <string name="work_count">%1$d of %2$d</string>
+    <string name="work_creating_hint">Squaring up the pages, one sheet at a time.</string>
+    <string name="work_importing_hint">Laying your pages gently on the table.</string>
+    <string name="work_preparing_hint">Making a clean copy, ready to go.</string>
+    <string name="work_saving_hint">Putting it right where you chose.</string>
+    <string name="work_hint">This only takes a moment.</string>
     <string name="saved">Saved</string>
 
     <string name="error_space">Not enough free space. Free some up and try again.</string>
@@ -86,6 +95,10 @@
     <string name="viewer_edit">Edit</string>
     <string name="viewer_rotate">Rotate</string>
     <string name="viewer_remove_page">Remove page</string>
+    <string name="confirm_trash_title">Move to trash?</string>
+    <string name="confirm_trash_body">The trash keeps it for 30 days, then it is deleted.</string>
+    <string name="confirm_remove_page_title">Remove this page?</string>
+    <string name="confirm_remove_page_body">It is taken out of this document.</string>
 
     <string name="details_folder">Folder</string>
     <string name="details_date">Added</string>
@@ -95,7 +108,6 @@
     <string name="details_pages">Pages</string>
 
     <string name="document_reorder_hint">Hold a page and drag it to move it</string>
-    <string name="document_rename_title">Name on the band</string>
     <string name="document_page">Page %1$d</string>
 
     <string name="trash_title">Trash</string>
@@ -107,7 +119,7 @@
     <string name="trash_emptied">Trash emptied</string>
 
     <string name="storage_title">Free up space</string>
-    <string name="storage_used">Used by PixelPaper</string>
+    <string name="storage_used">Used by Plico</string>
     <string name="storage_free">%1$s free on this phone</string>
     <string name="storage_cache">Cache</string>
     <string name="storage_cache_body">Previews. They come back by themselves and never pass %1$s.</string>
@@ -131,7 +143,7 @@
     <string name="settings_tutorial_body">A short tour</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_body">No internet permission. Nothing can leave this phone unless you share it.</string>
-    <string name="settings_privacy_text">PixelPaper asks for the camera and nothing else. Android gives it no network, so it has no way to send anything. There is no account, no cloud and no measuring, and your files stay out of Google’s cloud backup.</string>
+    <string name="settings_privacy_text">Plico asks for the camera and nothing else. Android gives it no network, so it has no way to send anything. There is no account, no cloud and no measuring, and your files stay out of Google’s cloud backup.</string>
     <string name="settings_licenses">Open source licenses</string>
     <string name="settings_licenses_body">Everything here is built on these projects, under the Apache License 2.0.</string>
     <string name="settings_version">Version</string>
@@ -139,9 +151,10 @@
     <string name="settings_author_body">With an idea by Stefano Pilato</string>
 
     <string name="camera_permission_title">Camera access</string>
-    <string name="camera_permission_body">It is the only permission PixelPaper asks for. It locks the exposure and keeps the flash off.</string>
+    <string name="camera_permission_body">It is the only permission Plico asks for. It locks the exposure and keeps the flash off.</string>
     <string name="camera_permission_allow">Allow camera</string>
     <string name="camera_permission_settings">Open settings</string>
+    <string name="camera_squared">Page found and laid flat</string>
     <string name="camera_timeout">The camera did not answer. Try again.</string>
     <string name="camera_unavailable">The camera is not available.</string>
     <string name="camera_shutter">Take the shot</string>
@@ -237,6 +250,9 @@
     <string name="stress_again">Run again</string>
     <string name="stress_clean">Delete the test files</string>
 
+    <string name="document_original">Original</string>
+    <string name="document_lighter">Lighter</string>
+    <string name="document_weight">%1$s · %2$s</string>
     <string name="document_edit_pages">Edit the pages</string>
     <string name="document_edit_pages_body">The pages become pictures in a new document, which you can edit, reorder and redact. The PDF stays as it is. Text in the pages can no longer be selected.</string>
     <string name="document_edit_pages_go">Open as pages</string>

@@ -1,25 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Plico: a sheet, its corner turned and its band below. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="32dp"
     android:height="32dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="@color/brand"
-        android:pathData="M26,0h56a26,26 0,0 1,26 26v56a26,26 0,0 1,-26 26h-56a26,26 0,0 1,-26 -26v-56a26,26 0,0 1,26 -26z" />
     <group
-        android:pivotX="55"
-        android:pivotY="52"
-        android:scaleX="1.5"
-        android:scaleY="1.5">
-    <path
-        android:fillColor="@color/brand_ink"
-        android:pathData="M34,32h22a3,3 0,0 1,3 3v34a3,3 0,0 1,-3 3h-22a3,3 0,0 1,-3 -3v-34a3,3 0,0 1,3 -3z" />
-    <path
-        android:fillColor="@color/brand_ink"
-        android:pathData="M63.5,52h7a1.5,1.5 0,0 1,1.5 1.5v7a1.5,1.5 0,0 1,-1.5 1.5h-7a1.5,1.5 0,0 1,-1.5 -1.5v-7a1.5,1.5 0,0 1,1.5 -1.5z" />
-    <path
-        android:fillColor="@color/brand_ink"
-        android:pathData="M75,65h5a1,1 0,0 1,1 1v5a1,1 0,0 1,-1 1h-5a1,1 0,0 1,-1 -1v-5a1,1 0,0 1,1 -1z" />
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.75"
+        android:scaleY="1.75">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M38,26H59.5V38.5A2,2 0,0 0,61.5 40.5H74V62H34V30A4,4 0,0 1,38 26Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M62,26L74,38H64A2,2 0,0 1,62 36Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M34,64.5H74V78A4,4 0,0 1,70 82H38A4,4 0,0 1,34 78Z" />
     </group>
 </vector>

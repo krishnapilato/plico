@@ -19,13 +19,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,12 +58,12 @@ import com.khovakrishnapilato.pixelpaper.ui.formatDate
 fun StorageScreen(model: StorageViewModel, onGo: (Place) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val report by model.report.collectAsStateWithLifecycle()
     val largest by model.largest.collectAsStateWithLifecycle()
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            TopAppBar(
+            LargeFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.storage_title)) },
                 navigationIcon = { ActionIcon(R.drawable.ic_back, R.string.action_back, onBack) },
                 scrollBehavior = scroll,
