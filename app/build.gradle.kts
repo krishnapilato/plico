@@ -23,10 +23,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.khovakrishnapilato.pixelpaper"
+        applicationId = "com.khovakrishnapilato.plico"
         minSdk = 36
         targetSdk = 37
-        // Above the last build of the Flutter app, or Play would refuse the update.
+        // The date of the build and its number that day: always rising, as Play wants.
         versionCode = 26120601
         versionName = "1.0.0"
         buildConfigField("boolean", "SAMPLES", "false")
@@ -256,7 +256,7 @@ androidComponents {
     onVariants { variant ->
         val type = variant.buildType.orEmpty()
         if (type.startsWith("benchmark") || type.startsWith("nonMinified")) {
-            variant.applicationId.set("com.khovakrishnapilato.pixelpaper.measured")
+            variant.applicationId.set("com.khovakrishnapilato.plico.measured")
         }
     }
     onVariants(selector().withBuildType("release")) { variant ->
@@ -269,7 +269,7 @@ androidComponents {
             maxApkBytes = 9L * 1024 * 1024
             permissions = setOf(
                 "android.permission.CAMERA",
-                "com.khovakrishnapilato.pixelpaper.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+                "com.khovakrishnapilato.plico.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             )
             exported = setOf(
                 "com.khovakrishnapilato.pixelpaper.MainActivity",

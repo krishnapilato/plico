@@ -12,9 +12,8 @@ the browser of the site's tests (`cd site && npm ci && npx playwright install ch
 | Feature graphic | `feature-1024x500.png` | 1024 × 500 |
 | Phone screenshots | `screenshots/01…07` | 1080 × 2160, long side at most twice the short one |
 
-The screenshots come from 480 px captures and look soft when enlarged: before the public launch, take them again on a
-phone (full resolution) and run `store-shots.mjs` on that folder (file names: table, gather, crop, paper, draw,
-document, storage).
+The screenshots come from full resolution captures of a Pixel 9 Pro XL emulator (1344 × 2992), with the demo status bar:
+run `store-shots.mjs` on a folder of them, named table, gather, crop, paper, draw, document, storage.
 
 ## Store listing, English (default)
 
@@ -89,15 +88,13 @@ document, storage).
 
 **en-US**
 
-> Plico, written again for Android alone. One table for photographs and documents, an editor that never writes
-> over an original, PDFs at original quality and a camera for reading rooms. Your library from the previous version
-> comes along.
+> The first Plico. One table for photographs and documents, an editor that never writes over an original, PDFs at
+> original quality and a camera for reading rooms.
 
 **it-IT**
 
-> Plico, riscritta da capo solo per Android. Un tavolo per foto e documenti, un editor che non sovrascrive mai
-> l'originale, PDF alla qualità originale e una fotocamera per le sale studio. La tua libreria della versione
-> precedente viene con te.
+> Il primo Plico. Un tavolo per foto e documenti, un editor che non sovrascrive mai l'originale, PDF alla qualità
+> originale e una fotocamera per le sale studio.
 
 ## Data safety
 
