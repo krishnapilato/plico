@@ -265,7 +265,8 @@ androidComponents {
             description = "Fails when the release APK is too large, asks for too much or exposes too much."
             manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
             apks = variant.artifacts.get(SingleArtifact.APK)
-            maxApkBytes = 6L * 1024 * 1024
+            // Six megabytes of app and two of sample sheets, on the table at first launch.
+            maxApkBytes = 9L * 1024 * 1024
             permissions = setOf(
                 "android.permission.CAMERA",
                 "com.khovakrishnapilato.pixelpaper.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
