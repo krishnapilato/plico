@@ -17,6 +17,10 @@ const names = [
 	'Letter with seal'
 ];
 const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '0')}.jpg`);
+const demo = 'https://github.com/krishnapilato/plico/releases/latest/download/Plico-demo.apk';
+// Anyone who joins the group may test on Google Play; the link after it opens the test for them.
+const testers = 'https://groups.google.com/g/plico-tester2';
+const optIn = 'https://play.google.com/apps/testing/com.khovakrishnapilato.plico';
 ---
 
 <Base
@@ -46,12 +50,12 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 					<button type="button" class="button" id="gather-now">
 						Gather five for me
 					</button>
-					<a class="button tonal" href="https://github.com/krishnapilato/plico/releases/latest/download/Plico-demo.apk">
-						Download the demo
+					<a class="button tonal" href={testers}>
+						Become a tester
 					</a>
 				</div>
 				<p class="hint">
-					Note: the demo needs Android 16 or later. On Google Play, in closed testing in the coming days.
+					Plico needs Android 16 or later. Testers get it from Google Play, or <a href={demo}>download the demo</a>.
 				</p>
 				<fieldset id="pick" class="pick unseen">
 					<legend>Choose sheets</legend>
@@ -246,17 +250,28 @@ const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '
 				</ul>
 				<h3>Try it on your phone</h3>
 				<div class="actions">
-					<a class="button large" href="https://github.com/krishnapilato/plico/releases/latest/download/Plico-demo.apk">
+					<a class="button large" href={testers}>
+						Become a tester
+					</a>
+					<a class="button large tonal" href={demo}>
 						Download the demo
 					</a>
 				</div>
+				<ol class="hint steps">
+					<li>
+						Join the group <a href={testers}>Plico tester</a> with your Google account: one click.
+					</li>
+					<li>
+						Open <a href={optIn}>the test on Google Play</a>, choose to become a tester and install Plico from there.
+					</li>
+				</ol>
 				<p class="hint">
-					Its table already holds these sheets. Android will warn you that it does not come from a store. On Google
-					Play, in closed testing in the coming days.
+					Updates then arrive like any other app. The demo needs no account: its table already holds these sheets, and
+					Android will warn you that it does not come from a store.
 				</p>
 				<p class="hint">
-					Coming next: the folder this page already writes, finding the edges of a page, and the fixes you ask for. The
-					sheets here were drawn by a program; the PDF, the index and the checksums are real.
+					Coming next: the folder this page already writes, and the fixes you ask for. The sheets here were drawn by a
+					program; the PDF, the index and the checksums are real.
 				</p>
 			</div>
 		</section>
