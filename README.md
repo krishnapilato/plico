@@ -21,9 +21,9 @@ internet permission.
 </p>
 
 **[Try it on the web](https://krishnapilato.github.io/plico/)** ·
-**[Download the app](https://github.com/krishnapilato/plico/releases/latest)** ·
 **[Download the demo](https://github.com/krishnapilato/plico/releases/latest/download/Plico-demo.apk)**, with
-sample sheets already on the table. On Google Play it arrives in closed testing in the coming days.
+sample sheets already on the table. **[Download the app](https://github.com/krishnapilato/plico/releases/latest)**.
+Plico is available now, on Android 16 or later.
 
 Designed on paper and written by [Khova Krishna Pilato](https://www.linkedin.com/in/khovakrishnapilato/). Why things are
 the way they are: [DECISIONS.md](DECISIONS.md).

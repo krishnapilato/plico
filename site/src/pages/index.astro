@@ -18,9 +18,6 @@ const names = [
 ];
 const sheets = names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '0')}.jpg`);
 const demo = 'https://github.com/krishnapilato/plico/releases/latest/download/Plico-demo.apk';
-// Anyone who joins the group may test on Google Play; the link after it opens the test for them.
-const testers = 'https://groups.google.com/g/plico-tester2';
-const optIn = 'https://play.google.com/apps/testing/com.khovakrishnapilato.plico';
 ---
 
 <Base
@@ -50,13 +47,11 @@ const optIn = 'https://play.google.com/apps/testing/com.khovakrishnapilato.plico
 					<button type="button" class="button" id="gather-now">
 						Gather five for me
 					</button>
-					<a class="button tonal" href={testers}>
-						Become a tester
+					<a class="button tonal" href={demo}>
+						Download the demo
 					</a>
 				</div>
-				<p class="hint">
-					Plico needs Android 16 or later. Testers get it from Google Play, or <a href={demo}>download the demo</a>.
-				</p>
+				<p class="hint">Plico is available now, on Android 16 or later.</p>
 				<fieldset id="pick" class="pick unseen">
 					<legend>Choose sheets</legend>
 					{names.map((name) => (
@@ -250,24 +245,13 @@ const optIn = 'https://play.google.com/apps/testing/com.khovakrishnapilato.plico
 				</ul>
 				<h3>Try it on your phone</h3>
 				<div class="actions">
-					<a class="button large" href={testers}>
-						Become a tester
-					</a>
-					<a class="button large tonal" href={demo}>
+					<a class="button large" href={demo}>
 						Download the demo
 					</a>
 				</div>
-				<ol class="hint steps">
-					<li>
-						Join the group <a href={testers}>Plico tester</a> with your Google account: one click.
-					</li>
-					<li>
-						Open <a href={optIn}>the test on Google Play</a>, choose to become a tester and install Plico from there.
-					</li>
-				</ol>
 				<p class="hint">
-					Updates then arrive like any other app. The demo needs no account: its table already holds these sheets, and
-					Android will warn you that it does not come from a store.
+					Plico is available now, on Android 16 or later. The demo needs no account: its table already holds these
+					sheets, and Android will warn you that it does not come from a store.
 				</p>
 				<p class="hint">
 					Coming next: the folder this page already writes, and the fixes you ask for. The sheets here were drawn by a
