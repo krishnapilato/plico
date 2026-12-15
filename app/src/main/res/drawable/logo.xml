@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plico: a sheet, its corner turned and its band below. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.75"
+        android:scaleY="1.75">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M38,26H59.5V38.5A2,2 0,0 0,61.5 40.5H74V62H34V30A4,4 0,0 1,38 26Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M62,26L74,38H64A2,2 0,0 1,62 36Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M34,64.5H74V78A4,4 0,0 1,70 82H38A4,4 0,0 1,34 78Z" />
+    </group>
+</vector>

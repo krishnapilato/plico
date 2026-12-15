@@ -1,0 +1,29 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { languageOf, wordsIn } from './i18n/index.ts';
+import Base from './layouts/Base.astro';
+
+const language = languageOf(Astro.currentLocale);
+const w = wordsIn(language).privacy;
+---
+
+<Base title={w.head} description={w.description}>
+	<main class="paper">
+		<h1>{w.title}</h1>
+		<p>{w.updated}</p>
+		<h2>{w.here}</h2>
+		<p>{w.here_body}</p>
+		<h2>{w.app}</h2>
+		<p>{w.app_body}</p>
+		<p>{w.app_more}</p>
+		<h2>{w.ask}</h2>
+		<p>
+			{w.ask_body} <a href="https://www.linkedin.com/in/khovakrishnapilato/">LinkedIn</a>.
+		</p>
+		<p>
+			<a class="button tonal" href={getRelativeLocaleUrl(language)}>
+				{w.home}
+			</a>
+		</p>
+	</main>
+</Base>

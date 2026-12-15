@@ -1,0 +1,142 @@
+{
+	"meta": {
+		"title": "Plico: turn photos of pages into one PDF",
+		"description": "Letters, notes, whole books: photograph the pages and Plico makes one tidy PDF. Android app, no account, no cloud. Try it in your browser in one minute.",
+		"app": "Photograph pages, put them in order, make them readable and hand over one PDF. Works offline.",
+		"image": "Plico on a phone: photographs and documents on one table"
+	},
+	"page": {
+		"languages": "Language",
+		"bug": "Found a bug?",
+		"write": "Write to me",
+		"report": "Report a bug",
+		"next": "Next: {step}",
+		"step": "Step {at} of 4",
+		"demo": "Download the demo"
+	},
+	"table": {
+		"author": "Designed on paper by",
+		"title": "Loose photos of pages. One tidy PDF.",
+		"what": "Plico is the Android app for the letters in a drawer, the book you have to give back, the folder you may only photograph. You take the pictures; it makes the document.",
+		"try": "See how in four steps, right here. Nothing to install.",
+		"start": "Try it now",
+		"drag": "Or drag across the sheets to choose yours.",
+		"flat": "The table cannot be drawn in this browser, but everything it shows is written below.",
+		"available": "Available now, for Android 16 or later. No account, no cloud.",
+		"pick": "Choose sheets"
+	},
+	"camera": {
+		"title": "Photograph page after page.",
+		"body": "Light and colour stay the same from the first page to the last, the flash never fires, and every shot numbers itself.",
+		"folio": "Next page",
+		"exposure": "Exposure",
+		"locked": "Locked",
+		"flash": "Flash",
+		"off": "Always off",
+		"shot": "Take the shot"
+	},
+	"list": {
+		"go": "put them in order",
+		"title": "Put them in order.",
+		"body": "Move them as you would on a real table. Nothing is copied, so it is instant.",
+		"try": "Drag a sheet, or use the arrows. Tap one to open it."
+	},
+	"sheet": {
+		"go": "make a page readable",
+		"title": "Too dark? Make it readable.",
+		"body": "Change light, contrast and direction as often as you like. The photo you took stays as it was: press Original and see.",
+		"previous": "Previous page",
+		"next": "Next page",
+		"light": "Light",
+		"contrast": "Contrast",
+		"rotate": "Rotate",
+		"original": "Original",
+		"reset": "Reset edits"
+	},
+	"deliver": {
+		"go": "make the PDF",
+		"title": "Hand over one PDF.",
+		"body": "One file instead of a pile of photos, at full quality. This one is real: your browser writes it, and nothing leaves your device.",
+		"write": "Write the PDF",
+		"save": "Save the PDF",
+		"everything": "Save everything",
+		"note": "Everything: the PDF, the originals, an index and a checksum for each."
+	},
+	"open": {
+		"go": "take it with you",
+		"title": "Now with your own pages.",
+		"body": "The app works the same way on your phone, with no connection at all. And it makes you five promises.",
+		"facts": [
+			["Your originals are safe.", "Cropped, turned or brightened, the photo you took is still there."],
+			["It cannot go online.", "It has no internet permission: no account, no cloud, nothing measured."],
+			["It asks for the camera, and nothing else.", "To lock the exposure and keep the flash off."],
+			[
+				"What you hide stays hidden.",
+				"A name you cover is removed from every copy you share or save; only your original keeps it."
+			],
+			["Nothing is locked in.", "What you hand over is an ordinary PDF, which opens anywhere."]
+		],
+		"privacy": "How privacy works",
+		"try": "Try it on your phone",
+		"demo": "For Android 16 or later, on 64-bit phones and tablets. The demo opens with these sheets already on its table. It comes from GitHub, so Android will warn you that it is not from a store.",
+		"next": "The sheets on this page were drawn by a program; the PDF, the index and the checksums are real. Saving the whole folder is coming to the app too."
+	},
+	"names": [
+		"Shopping list",
+		"Physics notes",
+		"Newton's laws",
+		"Lemon pancakes",
+		"Receipt",
+		"Novel, page 87",
+		"Directions to Anna's",
+		"Invoice",
+		"Week planner",
+		"Letter to the landlord",
+		"Fractions homework",
+		"To do"
+	],
+	"live": {
+		"start_one": "Try with {count} sheet",
+		"start_other": "Try with {count} sheets",
+		"picked": "{name}, page {page}.",
+		"back": "{name} put back.",
+		"moved": "{name} is now page {page}.",
+		"later": "Move {name} later",
+		"earlier": "Move {name} earlier",
+		"kept": "Page {folio} kept.",
+		"reset": "Edits reset. Your original is untouched.",
+		"gathered_one": "{count} sheet gathered.",
+		"gathered_other": "{count} sheets gathered.",
+		"leaf": "{name}, page {page} of {count}",
+		"plain": "No changes: the photo goes into the PDF exactly as you took it.",
+		"changes": "{steps}. {cost}",
+		"rotate": "Rotated {value}°",
+		"light": "Light {value}",
+		"contrast": "Contrast {value}",
+		"redrawn": "The PDF gets a new copy; your photo stays.",
+		"intact": "Your photo goes in at full quality.",
+		"writing": "Page {page} of {count}",
+		"made_one": "{count} page, {size}, ready in {time} ms.",
+		"made_other": "{count} pages, {size}, ready in {time} ms.",
+		"same_one": "{count} photo is in it exactly as you took it.",
+		"same_other": "{count} photos are in it exactly as you took them.",
+		"redone_one": "{count} was redrawn from the original with your changes.",
+		"redone_other": "{count} were redrawn from the originals with your changes.",
+		"written": "The PDF is written.",
+		"failed": "A photo did not load. Check the connection, then write the PDF again."
+	},
+	"privacy": {
+		"title": "How privacy works",
+		"head": "Privacy, Plico",
+		"description": "What this page does with data, and how privacy works in Plico, the Android app that cannot go online.",
+		"updated": "Last updated on 14 December 2026.",
+		"here": "On this page",
+		"here_body": "No cookies, no accounts, nothing measured, nothing kept in your browser. Fonts, pictures and code come from this site. The sheets are samples; the PDF and the folder are written by your browser and stay on your device. The company that hosts the site sees the ordinary data of a web request, such as your address.",
+		"app": "In the app",
+		"app_body": "It asks for the camera and nothing else. It has no internet permission, so it cannot send anything. Photographs and documents stay in the app’s private space, out of Google’s cloud backup, until you share or delete them.",
+		"app_more": "Nothing is collected, so there is nothing to request or delete from me: what you delete in the app, or uninstalling the app, removes it from your phone. What you share goes where you send it.",
+		"ask": "Who to ask",
+		"ask_body": "Khova Krishna Pilato, who makes Plico. Write with the link at the bottom of this page, or on",
+		"home": "Back to the table"
+	}
+}

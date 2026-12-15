@@ -1,0 +1,15 @@
+---
+interface Props {
+	to: string;
+	label: string;
+}
+
+const { to, label } = Astro.props;
+---
+
+<a class="button quiet next" href={`#${to}`}>
+	{label}
+	<svg viewBox="0 0 24 24" aria-hidden="true">
+		<path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"></path>
+	</svg>
+</a>

@@ -1,0 +1,184 @@
+/* The reading room: finely layered controls. */
+html {
+	scroll-behavior: smooth;
+}
+
+.words {
+	gap: 1rem;
+}
+
+.words > p {
+	text-wrap: pretty;
+}
+
+.tools {
+	border: 1px solid rgb(173 198 255 / 12%);
+	background: linear-gradient(145deg, rgb(43 47 57 / 94%), rgb(25 28 35 / 96%));
+	box-shadow:
+		0 20px 60px rgb(0 0 0 / 16%),
+		inset 0 1px rgb(255 255 255 / 4%);
+}
+
+.button {
+	box-shadow:
+		inset 0 1px rgb(255 255 255 / 12%),
+		0 3px 8px rgb(0 0 0 / 10%);
+}
+
+.button.quiet {
+	color: var(--on-surface-variant);
+	background: transparent;
+	box-shadow: none;
+	padding: 0 12px;
+}
+
+.button.next {
+	grid-auto-flow: column;
+	gap: 4px;
+	justify-self: start;
+	padding: 0;
+	color: var(--primary);
+}
+
+.next svg {
+	width: 24px;
+	fill: currentcolor;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.next svg {
+		transition: translate 0.42s var(--spring);
+	}
+
+	.next:hover svg {
+		translate: 0 4px;
+	}
+}
+
+.button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.languages {
+	position: absolute;
+	top: 5svh;
+	left: var(--gutter);
+	z-index: 2;
+	display: flex;
+	gap: 20px;
+}
+
+/* A target a thumb can find, the same size to the eye. */
+.languages a {
+	padding-block: 14px;
+	margin-block: -14px;
+	font-size: 0.875rem;
+	color: var(--on-surface-variant);
+	text-decoration: none;
+}
+
+.languages a:hover {
+	color: var(--on-surface);
+}
+
+.languages a[aria-current] {
+	font-weight: 600;
+	color: var(--primary);
+}
+
+.leaf {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding-bottom: 14px;
+	border-bottom: 1px solid rgb(173 198 255 / 12%);
+}
+
+.leaf .page-name {
+	flex: 1;
+}
+
+.recipe {
+	line-height: 1.65;
+	color: var(--on-surface-variant);
+}
+
+.order {
+	gap: 6px;
+}
+
+.order li {
+	border: 1px solid rgb(173 198 255 / 8%);
+}
+
+dl div {
+	padding: 7px 0;
+	border-bottom: 1px solid rgb(173 198 255 / 8%);
+}
+
+.banner {
+	border-top: 1px solid rgb(173 198 255 / 9%);
+}
+
+@media (hover: hover) {
+	.order li:hover {
+		border-color: rgb(173 198 255 / 24%);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.banner {
+		transition: translate 0.5s var(--spring);
+	}
+
+	.banner.away {
+		transition-duration: 0.32s;
+		transition-timing-function: cubic-bezier(0.3, 0, 0.8, 0.15);
+	}
+
+	.order li {
+		transition:
+			background-color 200ms ease,
+			border-color 200ms ease;
+	}
+}
+
+@media (width < 860px) {
+	.words,
+	.words.wide {
+		border: 1px solid rgb(173 198 255 / 10%);
+		border-bottom: 0;
+		box-shadow: 0 -12px 50px rgb(0 0 0 / 12%);
+		background: linear-gradient(160deg, #20232b, #15181f 80%);
+	}
+
+	.tools {
+		background: linear-gradient(145deg, #292d37, #1d2028);
+	}
+
+	/* Between the sheets and the words. */
+	.languages {
+		top: 51svh;
+		right: 22px;
+		left: auto;
+	}
+
+	body:has(.paper) .languages {
+		top: 36px;
+	}
+
+	.banner strong {
+		font-size: 14px;
+	}
+
+	.banner span {
+		font-size: 12px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}

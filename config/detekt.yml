@@ -1,0 +1,104 @@
+# On top of the defaults of detekt: what it leaves off and would catch a real mistake is on, and any finding fails the
+# build. What ktlint, lint or the compiler already checks is not checked twice. There is no baseline file.
+complexity:
+  # A screen is a tree of named parts: its length is layout, not logic.
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+    ignoreDefaultParameters: true
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Composable']
+    ignorePrivate: true
+    allowedFunctionsPerClass: 32
+    allowedFunctionsPerInterface: 32
+    allowedFunctionsPerFile: 16
+
+coroutines:
+  # The dispatchers are handed in: a class that picks its own can not be tested.
+  GlobalCoroutineUsage:
+    active: true
+  SuspendFunWithCoroutineScopeReceiver:
+    active: true
+
+exceptions:
+  NotImplementedDeclaration:
+    active: true
+  ObjectExtendsThrowable:
+    active: true
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][_A-Z0-9]*'
+    propertyPattern: '[A-Za-z][_A-Za-z0-9]*'
+  MatchingDeclarationName:
+    # A file of composables may also hold the state they share.
+    mustBeFirst: true
+
+performance:
+  SpreadOperator:
+    active: true
+  UnnecessaryPartOfBinaryExpression:
+    active: true
+
+potential-bugs:
+  CastNullableToNonNullableType:
+    active: true
+  CastToNullableType:
+    active: true
+  Deprecation:
+    active: true
+  ExitOutsideMain:
+    active: true
+  MissingPackageDeclaration:
+    active: true
+  NullCheckOnMutableProperty:
+    active: true
+  PropertyUsedBeforeDeclaration:
+    active: true
+  UnconditionalJumpStatementInLoop:
+    active: true
+  UnnecessaryNotNullCheck:
+    active: true
+
+style:
+  DataClassShouldBeImmutable:
+    active: true
+  EqualsNullCall:
+    active: true
+  ForbiddenComment:
+    active: true
+  ForbiddenSuppress:
+    active: false
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'kotlin.io.print'
+        reason: 'Nothing is written to the console.'
+      - value: 'kotlin.io.println'
+        reason: 'Nothing is written to the console.'
+      - value: 'java.lang.Thread.sleep'
+        reason: 'A coroutine waits with delay.'
+      - value: 'kotlinx.coroutines.runBlocking'
+        reason: 'It stops the thread that calls it.'
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreAnnotated: ['Composable', 'Preview']
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreNumbers: ['-1', '0', '1', '2', '0.5', '2f', '0.5f', '1f', '3', '4']
+    excludes: ['**/test/**', '**/sharedTest/**', '**/androidTest/**', '**/screenshotTest/**', '**/TutorialArt.kt', '**/Homography.kt']
+  OptionalUnit:
+    active: true
+  ReturnCount:
+    max: 4
+    excludeGuardClauses: true
+  StringShouldBeRawString:
+    active: false
+  UnnecessaryInnerClass:
+    active: true
+  UnusedImport:
+    active: true

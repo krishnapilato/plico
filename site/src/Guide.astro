@@ -1,0 +1,233 @@
+---
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
+import { about, demo } from './app.ts';
+import { fill } from './i18n/fill.ts';
+import { languageOf, wordsIn } from './i18n/index.ts';
+import Base from './layouts/Base.astro';
+import Next from './Next.astro';
+
+const language = languageOf(Astro.currentLocale);
+const w = wordsIn(language);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sheets = w.names.map((_, i) => `${base}/sheets/${String(i + 1).padStart(2, '0')}.jpg`);
+const app = about(w.meta.app, getAbsoluteLocaleUrl(language), language);
+---
+
+<Base title={w.meta.title} description={w.meta.description}>
+	<script slot="head" type="application/ld+json" set:html={JSON.stringify(app)} />
+	<canvas class="stage" aria-hidden="true"></canvas>
+	<div class="shade" aria-hidden="true"></div>
+	<div class="free" aria-hidden="true"></div>
+	<div class="badges" aria-hidden="true"></div>
+	<p id="live" class="unseen" role="status" aria-live="polite"></p>
+	<script type="application/json" id="sheets" set:html={JSON.stringify(sheets)} />
+	<script type="application/json" id="names" set:html={JSON.stringify(w.names)} />
+	<script type="application/json" id="words" set:html={JSON.stringify(w.live)} />
+	<main>
+		<section id="table" class="table">
+			<div class="words">
+				<p class="byline">
+					{w.table.author}{' '}
+					<a href="https://www.linkedin.com/in/khovakrishnapilato/" rel="author">
+						Khova Krishna Pilato
+					</a>
+				</p>
+				<h1>{w.table.title}</h1>
+				<p>{w.table.what}</p>
+				<p class="try">{w.table.try}</p>
+				<div class="actions">
+					<a class="button" id="start" href="#camera">
+						{w.table.start}
+					</a>
+					<a class="button tonal" href={demo}>
+						{w.page.demo}
+					</a>
+				</div>
+				<p class="hint try">{w.table.drag}</p>
+				<p class="hint flat-only">{w.table.flat}</p>
+				<p class="hint">{w.table.available}</p>
+				<fieldset id="pick" class="pick unseen">
+					<legend>{w.table.pick}</legend>
+					{w.names.map((name) => (
+						<label>
+							<input type="checkbox" /> {name}
+						</label>
+					))}
+				</fieldset>
+			</div>
+		</section>
+
+		<section id="camera">
+			<div class="finder" aria-hidden="true">
+				<i></i>
+				<i></i>
+				<i></i>
+				<i></i>
+				<b></b>
+			</div>
+			<div class="words">
+				<p class="step teal">{fill(w.page.step, { at: 1 })}</p>
+				<h2>{w.camera.title}</h2>
+				<p>{w.camera.body}</p>
+				<div class="tools">
+					<dl>
+						<div>
+							<dt>{w.camera.folio}</dt>
+							<dd id="folio">1</dd>
+						</div>
+						<div>
+							<dt>{w.camera.exposure}</dt>
+							<dd>{w.camera.locked}</dd>
+						</div>
+						<div>
+							<dt>{w.camera.flash}</dt>
+							<dd>{w.camera.off}</dd>
+						</div>
+					</dl>
+					<button type="button" class="button large" id="shutter">
+						<svg viewBox="0 0 960 960" aria-hidden="true">
+							<path d="M500,360Q489,360 483,350Q477,340 483,330L600,127Q608,114 620,111.5Q632,109 646,116Q715,147 768,202.5Q821,258 850,328Q855,341 848.5,350.5Q842,360 828,360L500,360ZM357,409L237,201Q229,188 233,175Q237,162 249,154Q297,120 355.5,100Q414,80 480,80Q495,80 513,81.5Q531,83 543,85Q557,87 561.5,97Q566,107 559,119L392,409Q386,419 374.5,419Q363,419 357,409ZM114,560Q103,560 94,552.5Q85,545 83,534Q81,523 80.5,510Q80,497 80,480Q80,417 100.5,354.5Q121,292 164,236Q175,222 189.5,222Q204,222 212,237L380,530Q386,540 379.5,550Q373,560 362,560L114,560ZM314,844Q248,812 193,757Q138,702 110,632Q105,619 112,609.5Q119,600 133,600L459,600Q470,600 476,610Q482,620 476,630L361,831Q353,844 341,848Q329,852 314,844ZM480,880Q466,880 448.5,878.5Q431,877 418,875Q404,873 399,863Q394,853 401,841L566,553Q572,543 586,543Q600,543 606,553L724,758Q731,769 728.5,782Q726,795 712,806Q666,840 604.5,860Q543,880 480,880ZM751,725L581,430Q575,420 581.5,410Q588,400 599,400L846,400Q857,400 866,407.5Q875,415 877,426Q879,437 879.5,450Q880,463 880,480Q880,543 859.5,606.5Q839,670 796,725Q788,736 773,736.5Q758,737 751,725Z"></path>
+						</svg>
+						{w.camera.shot}
+					</button>
+				</div>
+				<Next to="list" label={fill(w.page.next, { step: w.list.go })} />
+			</div>
+		</section>
+
+		<section id="list">
+			<div class="words">
+				<p class="step ochre">{fill(w.page.step, { at: 2 })}</p>
+				<h2>{w.list.title}</h2>
+				<p>{w.list.body}</p>
+				<p class="try">{w.list.try}</p>
+				<ol id="order" class="order"></ol>
+				<template id="order-line">
+					<li>
+						<span></span>
+						<button type="button" class="icon" value="-1">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"></path>
+							</svg>
+						</button>
+						<button type="button" class="icon" value="1">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"></path>
+							</svg>
+						</button>
+					</li>
+				</template>
+				<Next to="page" label={fill(w.page.next, { step: w.sheet.go })} />
+			</div>
+		</section>
+
+		<section id="page">
+			<div class="words">
+				<p class="step violet">{fill(w.page.step, { at: 3 })}</p>
+				<h2>{w.sheet.title}</h2>
+				<p>{w.sheet.body}</p>
+				<div class="tools">
+					<div class="leaf">
+						<p id="page-name" class="page-name"></p>
+						<button type="button" class="icon" id="previous" aria-label={w.sheet.previous}>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M15.4 7.4 10.8 12l4.6 4.6L14 18l-6-6 6-6z"></path>
+							</svg>
+						</button>
+						<button type="button" class="icon" id="next" aria-label={w.sheet.next}>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6-6-6z"></path>
+							</svg>
+						</button>
+					</div>
+					<label>
+						<span class="slider-label">
+							{w.sheet.light}{' '}
+							<output id="light-value" for="light">
+								0
+							</output>
+						</span>
+						<input type="range" id="light" min="-40" max="40" value="0" />
+					</label>
+					<label>
+						<span class="slider-label">
+							{w.sheet.contrast}{' '}
+							<output id="contrast-value" for="contrast">
+								0
+							</output>
+						</span>
+						<input type="range" id="contrast" min="-40" max="60" value="0" />
+					</label>
+					<div class="row">
+						<button type="button" class="button tonal" id="rotate">
+							{w.sheet.rotate}
+						</button>
+						<button type="button" class="button tonal" id="original" aria-pressed="false">
+							{w.sheet.original}
+						</button>
+						<button type="button" class="button quiet" id="reset-edits" disabled>
+							{w.sheet.reset}
+						</button>
+					</div>
+					<p id="recipe" class="recipe"></p>
+				</div>
+				<Next to="deliver" label={fill(w.page.next, { step: w.deliver.go })} />
+			</div>
+		</section>
+
+		<section id="deliver">
+			<div class="words">
+				<p class="step sage">{fill(w.page.step, { at: 4 })}</p>
+				<h2>{w.deliver.title}</h2>
+				<p>{w.deliver.body}</p>
+				<div class="tools">
+					<button type="button" class="button large" id="write">
+						{w.deliver.write}
+					</button>
+					<p id="result" class="result"></p>
+					<div id="made" class="made" hidden>
+						<div class="row">
+							<button type="button" class="button" id="save-pdf">
+								{w.deliver.save}
+							</button>
+							<button type="button" class="button tonal" id="save-zip">
+								{w.deliver.everything}
+							</button>
+						</div>
+						<p class="hint">{w.deliver.note}</p>
+					</div>
+				</div>
+				<Next to="open" label={fill(w.page.next, { step: w.open.go })} />
+			</div>
+		</section>
+
+		<section id="open" class="open">
+			<div class="words wide">
+				<h2>{w.open.title}</h2>
+				<p>{w.open.body}</p>
+				<ul class="facts">
+					{w.open.facts.map(([promise, why]) => (
+						<li>
+							<strong>{promise}</strong> {why}
+						</li>
+					))}
+				</ul>
+				<p>
+					<a href={getRelativeLocaleUrl(language, 'privacy/')}>{w.open.privacy}</a>
+				</p>
+				<h3>{w.open.try}</h3>
+				<div class="actions">
+					<a class="button large" href={demo}>
+						{w.page.demo}
+					</a>
+				</div>
+				<p class="hint">{w.open.demo}</p>
+				<p class="hint">{w.open.next}</p>
+			</div>
+		</section>
+	</main>
+</Base>
+
+<script>
+	import './table/main.ts';
+</script>

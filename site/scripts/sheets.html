@@ -1,0 +1,550 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Sample sheets</title>
+<!--
+	Draws the sample documents: everyday paper, no photograph of a real one. Open it in a browser on Windows (its
+	handwriting fonts are used); `await drawAll()` returns one JPEG data URL per sheet, saved as public/sheets/NN.jpg.
+-->
+<script type="module">
+	const W = 900,
+		H = 1200;
+	const HAND = '"Segoe Print", "Ink Free", cursive',
+		QUICK = '"Ink Free", "Segoe Print", cursive',
+		SANS = '"Segoe UI", Arial, sans-serif',
+		SERIF = 'Georgia, "Times New Roman", serif',
+		MONO = 'Consolas, "Courier New", monospace';
+	const BLUE = 'rgb(28 58 140 / 90%)',
+		BLACK = 'rgb(30 32 38 / 92%)',
+		PENCIL = 'rgb(80 82 90 / 70%)',
+		RED = 'rgb(196 46 52 / 85%)',
+		GREEN = 'rgb(30 130 80 / 85%)';
+
+	function rng(seed) {
+		let s = seed | 0;
+		return () => {
+			s = (s + 0x6d2b79f5) | 0;
+			let t = Math.imul(s ^ (s >>> 15), 1 | s);
+			t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+			return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+		};
+	}
+
+	function noiseField(random, cells) {
+		const n = cells + 2,
+			grid = Float32Array.from({ length: n * n }, random);
+		return (u, v) => {
+			const x = u * cells,
+				y = v * cells,
+				xi = x | 0,
+				yi = y | 0;
+			const fx = x - xi,
+				fy = y - yi,
+				sx = fx * fx * (3 - 2 * fx),
+				sy = fy * fy * (3 - 2 * fy);
+			const a = grid[yi * n + xi],
+				b = grid[yi * n + xi + 1],
+				c = grid[(yi + 1) * n + xi],
+				d = grid[(yi + 1) * n + xi + 1];
+			return (a + (b - a) * sx) * (1 - sy) + (c + (d - c) * sx) * sy;
+		};
+	}
+
+	/* Clean paper under a lamp: a faint fibre, a little light falling off towards the far corner. */
+	function paper(ctx, random, [r, g, b], fibre = 1) {
+		const image = ctx.createImageData(W, H),
+			px = image.data;
+		const fields = [4, 23, 90].map((n) => noiseField(random, n));
+		for (let y = 0; y < H; y++)
+			for (let x = 0; x < W; x++) {
+				const u = x / W,
+					v = y / H;
+				const cloud = (fields[0](u, v) * 0.5 + fields[1](u, v) * 0.3 + fields[2](u, v) * 0.2 - 0.5) * 0.05 * fibre;
+				const grain = (random() - 0.5) * 0.02;
+				const lamp = 1.04 - 0.1 * Math.hypot(u - 0.3, v - 0.22);
+				const k = (1 + cloud + grain) * lamp,
+					at = (y * W + x) * 4;
+				px[at] = r * k;
+				px[at + 1] = g * k;
+				px[at + 2] = b * k;
+				px[at + 3] = 255;
+			}
+		ctx.putImageData(image, 0, 0);
+	}
+
+	/* The crease of a sheet that was folded in a pocket or an envelope. */
+	function fold(ctx, y) {
+		const g = ctx.createLinearGradient(0, y - 14, 0, y + 14);
+		g.addColorStop(0, 'rgb(40 40 50 / 0%)');
+		g.addColorStop(0.48, 'rgb(40 40 50 / 10%)');
+		g.addColorStop(0.52, 'rgb(255 255 255 / 20%)');
+		g.addColorStop(1, 'rgb(255 255 255 / 0%)');
+		ctx.fillStyle = g;
+		ctx.fillRect(0, y - 14, W, 28);
+	}
+
+	/* The shadow of the spine, for a page photographed in its book. */
+	function gutter(ctx, left) {
+		const g = left ? ctx.createLinearGradient(0, 0, 120, 0) : ctx.createLinearGradient(W, 0, W - 120, 0);
+		g.addColorStop(0, 'rgb(30 26 22 / 45%)');
+		g.addColorStop(0.3, 'rgb(30 26 22 / 14%)');
+		g.addColorStop(1, 'rgb(30 26 22 / 0%)');
+		ctx.fillStyle = g;
+		ctx.fillRect(0, 0, W, H);
+	}
+
+	function rules(ctx, { top, step, color, margin, left = 0, right = W }) {
+		ctx.strokeStyle = color;
+		ctx.lineWidth = 2;
+		for (let y = top; y < H - 30; y += step) {
+			ctx.beginPath();
+			ctx.moveTo(left, y);
+			ctx.lineTo(right, y);
+			ctx.stroke();
+		}
+		if (margin) {
+			ctx.strokeStyle = 'rgb(220 90 100 / 55%)';
+			ctx.beginPath();
+			ctx.moveTo(margin, 0);
+			ctx.lineTo(margin, H);
+			ctx.stroke();
+		}
+	}
+
+	function squares(ctx, step, color) {
+		ctx.strokeStyle = color;
+		ctx.lineWidth = 1.4;
+		for (let x = step / 2; x < W; x += step) {
+			ctx.beginPath();
+			ctx.moveTo(x, 0);
+			ctx.lineTo(x, H);
+			ctx.stroke();
+		}
+		for (let y = step / 2; y < H; y += step) {
+			ctx.beginPath();
+			ctx.moveTo(0, y);
+			ctx.lineTo(W, y);
+			ctx.stroke();
+		}
+	}
+
+	function spiral(ctx) {
+		for (let y = 40; y < H; y += 46) {
+			ctx.fillStyle = 'rgb(40 40 46 / 85%)';
+			ctx.beginPath();
+			ctx.arc(34, y, 9, 0, 7);
+			ctx.fill();
+			ctx.strokeStyle = 'rgb(150 154 160)';
+			ctx.lineWidth = 5;
+			ctx.beginPath();
+			ctx.arc(14, y, 18, -1.2, 1.2);
+			ctx.stroke();
+		}
+	}
+
+	/* Handwriting: each word a little off the line and askew, as a hand writes. */
+	function hand(ctx, random, text, x, y, { size = 36, ink = BLUE, font = HAND, tilt = 0 } = {}) {
+		ctx.font = `${size}px ${font}`;
+		ctx.fillStyle = ink;
+		let at = x;
+		for (const word of text.split(' ')) {
+			ctx.save();
+			ctx.translate(at, y + (random() - 0.5) * size * 0.12);
+			ctx.rotate(tilt + (random() - 0.5) * 0.03);
+			ctx.fillText(word, 0, 0);
+			ctx.restore();
+			at += ctx.measureText(word + ' ').width;
+		}
+		return at;
+	}
+
+	function type(ctx, text, x, y, { size = 24, ink = BLACK, font = SANS, weight = 400, align = 'left' } = {}) {
+		ctx.font = `${weight} ${size}px ${font}`;
+		ctx.fillStyle = ink;
+		ctx.textAlign = align;
+		ctx.fillText(text, x, y);
+		ctx.textAlign = 'left';
+	}
+
+	/* Text set in a column, justified as a book is, line by line; [lines] past the end starts the words again. */
+	function column(ctx, words, { left, right, top, lead, size, font = SERIF, ink = BLACK, lines = Infinity }) {
+		ctx.font = `${size}px ${font}`;
+		ctx.fillStyle = ink;
+		let i = 0;
+		for (let line = 0; line < lines && (lines < Infinity || i < words.length); line++) {
+			const row = [];
+			while (
+				(lines < Infinity || i < words.length) &&
+				ctx.measureText([...row, words[i % words.length]].join(' ')).width < right - left
+			)
+				row.push(words[i++ % words.length]);
+			const width = row.reduce((sum, w) => sum + ctx.measureText(w).width, 0),
+				last = line === lines - 1 || (lines === Infinity && i >= words.length),
+				gap = last ? ctx.measureText(' ').width : (right - left - width) / (row.length - 1);
+			let x = left;
+			for (const w of row) {
+				ctx.fillText(w, x, top + line * lead);
+				x += ctx.measureText(w).width + gap;
+			}
+		}
+	}
+
+	function tick(ctx, x, y, ink = GREEN) {
+		ctx.strokeStyle = ink;
+		ctx.lineWidth = 5;
+		ctx.lineCap = 'round';
+		ctx.beginPath();
+		ctx.moveTo(x, y - 10);
+		ctx.lineTo(x + 10, y);
+		ctx.lineTo(x + 30, y - 28);
+		ctx.stroke();
+	}
+
+	function strike(ctx, x1, x2, y, ink = BLUE) {
+		ctx.strokeStyle = ink;
+		ctx.lineWidth = 3;
+		ctx.beginPath();
+		ctx.moveTo(x1, y - 10);
+		ctx.lineTo(x2, y - 13);
+		ctx.stroke();
+	}
+
+	const PROSE = (
+		'The rain had stopped by the time she reached the station, and the town looked rinsed and new under the ' +
+		'evening light. She counted the windows of the last train as it pulled away, the way she had as a child, and ' +
+		'found that she was not sorry to have missed it. There would be another in the morning. There was always ' +
+		'another, and somewhere in the waiting she had learned to like the quiet between them, the bench still warm ' +
+		'from the sun, the clock that ran two minutes fast and that nobody had ever thought to correct.'
+	).split(' ');
+
+	const SHEETS = [
+		/* shopping list, on a yellow pad */ (c, r) => {
+			paper(c, r, [252, 236, 150], 0.6);
+			c.fillStyle = 'rgb(220 70 70 / 80%)';
+			c.fillRect(0, 0, W, 70);
+			rules(c, { top: 190, step: 72, color: 'rgb(90 140 200 / 35%)', margin: 120 });
+			hand(c, r, 'Groceries', 160, 160, { size: 52, ink: BLUE, tilt: -0.02 });
+			const items = [
+				'Milk',
+				'Eggs (12)',
+				'Tomatoes',
+				'Basil',
+				'Pasta',
+				'Coffee',
+				'Oranges',
+				'Yogurt',
+				'Bread',
+				'Olive oil',
+				'Lemons',
+				'Rice'
+			];
+			items.forEach((item, i) => {
+				const y = 252 + i * 72,
+					end = hand(c, r, item, 160, y, { size: 40 });
+				if (i % 3 === 1) strike(c, 150, end, y);
+				else if (i < 6) tick(c, 70, y);
+			});
+			hand(c, r, 'ask Sam!', 600, 900, { size: 34, ink: RED, tilt: -0.12 });
+		},
+		/* class notes, squared paper */ (c, r) => {
+			paper(c, r, [250, 250, 246]);
+			squares(c, 30, 'rgb(110 150 190 / 26%)');
+			spiral(c);
+			hand(c, r, 'Physics — 14 Oct', 110, 120, { size: 44, ink: BLACK });
+			c.strokeStyle = BLACK;
+			c.lineWidth = 3;
+			c.beginPath();
+			c.moveTo(110, 140);
+			c.lineTo(520, 136);
+			c.stroke();
+			const lines = [
+				'Speed = distance / time',
+				'v = d / t      [m/s]',
+				'Acceleration: change of speed',
+				'a = (v - u) / t',
+				'Example: car 0 to 27 m/s in 9 s',
+				'a = 27 / 9 = 3 m/s²'
+			];
+			lines.forEach((l, i) => hand(c, r, l, 120, 230 + i * 78, { size: 36 }));
+			c.strokeStyle = RED;
+			c.lineWidth = 3;
+			c.strokeRect(108, 590, 330, 74);
+			c.strokeStyle = BLUE;
+			c.lineWidth = 3.5;
+			c.beginPath();
+			c.moveTo(160, 1080);
+			c.lineTo(160, 760);
+			c.moveTo(160, 1080);
+			c.lineTo(760, 1080);
+			c.moveTo(160, 1080);
+			c.quadraticCurveTo(420, 1040, 700, 800);
+			c.stroke();
+			hand(c, r, 'v', 128, 780, { size: 30 });
+			hand(c, r, 't', 770, 1110, { size: 30 });
+		},
+		/* class notes, a lined page */ (c, r) => {
+			paper(c, r, [250, 250, 246]);
+			rules(c, { top: 170, step: 56, color: 'rgb(110 150 200 / 40%)', margin: 140 });
+			spiral(c);
+			hand(c, r, 'Newton’s laws', 170, 150, { size: 44, ink: BLACK });
+			const lines = [
+				'1. An object keeps still or keeps',
+				'    moving unless a force acts on it.',
+				'2. F = m · a',
+				'    twice the mass, half the push',
+				'3. Every action has an equal and',
+				'    opposite reaction.',
+				'',
+				'Homework: p. 54, ex. 3–7',
+				'Test on Friday!'
+			];
+			lines.forEach((l, i) => l && hand(c, r, l, 170, 220 + i * 56, { size: 34, ink: i > 6 ? RED : BLUE }));
+			c.fillStyle = 'rgb(255 230 80 / 45%)';
+			c.fillRect(165, 318, 210, 46);
+		},
+		/* a recipe card */ (c, r) => {
+			paper(c, r, [255, 253, 248], 0.5);
+			c.fillStyle = 'rgb(232 120 70)';
+			c.fillRect(0, 0, W, 16);
+			type(c, 'Lemon pancakes', 90, 160, { size: 58, weight: 700, font: SERIF });
+			type(c, 'Serves 4  ·  20 minutes', 90, 210, { size: 26, ink: 'rgb(110 110 120)' });
+			type(c, 'INGREDIENTS', 90, 300, { size: 22, weight: 700, ink: 'rgb(232 120 70)' });
+			[
+				'200 g flour',
+				'2 eggs',
+				'300 ml milk',
+				'1 lemon, zest and juice',
+				'2 tbsp sugar',
+				'a pinch of salt',
+				'butter for the pan'
+			].forEach((l, i) => type(c, '•  ' + l, 90, 350 + i * 44, { size: 28 }));
+			type(c, 'METHOD', 90, 700, { size: 22, weight: 700, ink: 'rgb(232 120 70)' });
+			column(
+				c,
+				'Whisk the eggs with the milk and the sugar. Fold in the flour, the salt and the zest, and leave the batter to rest for ten minutes. Melt a little butter in a hot pan and cook each pancake until golden on both sides. Squeeze the lemon over them and serve at once.'.split(
+					' '
+				),
+				{
+					left: 90,
+					right: 810,
+					top: 750,
+					lead: 44,
+					size: 27,
+					font: SANS
+				}
+			);
+			hand(c, r, 'more lemon!', 560, 380, { size: 36, ink: RED, tilt: -0.08 });
+		},
+		/* a till receipt */ (c, r) => {
+			paper(c, r, [246, 246, 243], 0.4);
+			const mid = W / 2;
+			type(c, 'GREEN MARKET', mid, 140, { size: 44, weight: 700, font: MONO, align: 'center' });
+			type(c, '12 Station Road', mid, 190, { size: 26, font: MONO, align: 'center' });
+			type(c, '15/12/2026   18:42', mid, 230, { size: 26, font: MONO, align: 'center' });
+			const rows = [
+				['Milk 1 l', '1.29'],
+				['Eggs x12', '3.10'],
+				['Tomatoes', '2.45'],
+				['Basil', '1.20'],
+				['Pasta 500 g', '0.99'],
+				['Coffee', '4.80'],
+				['Oranges 1 kg', '2.30'],
+				['Bread', '1.75']
+			];
+			rows.forEach(([name, price], i) => {
+				type(c, name, 130, 330 + i * 52, { size: 30, font: MONO });
+				type(c, price, 770, 330 + i * 52, { size: 30, font: MONO, align: 'right' });
+			});
+			type(c, '- - - - - - - - - - - - - - -', mid, 770, { size: 30, font: MONO, align: 'center' });
+			type(c, 'TOTAL', 130, 830, { size: 40, weight: 700, font: MONO });
+			type(c, '17.88', 770, 830, { size: 40, weight: 700, font: MONO, align: 'right' });
+			type(c, 'Card  **** 4821', 130, 890, { size: 28, font: MONO });
+			type(c, 'Thank you!', mid, 990, { size: 32, font: MONO, align: 'center' });
+			for (let x = 250; x < 650; x += 6 + ((r() * 3) | 0) * 3) c.fillRect(x, 1040, 2 + ((r() * 3) | 0) * 2, 80);
+			fold(c, 600);
+		},
+		/* a page of a novel */ (c, r) => {
+			paper(c, r, [247, 242, 230], 0.7);
+			type(c, 'THE LAST TRAIN', W / 2, 100, { size: 20, font: SERIF, ink: 'rgb(110 104 96)', align: 'center' });
+			column(c, PROSE, { left: 130, right: 790, top: 170, lead: 42, size: 27, lines: 23 });
+			type(c, '87', W / 2, 1150, { size: 22, font: SERIF, ink: 'rgb(110 104 96)', align: 'center' });
+			gutter(c, true);
+		},
+		/* directions, drawn on squared paper */ (c, r) => {
+			paper(c, r, [250, 250, 246]);
+			squares(c, 36, 'rgb(110 150 190 / 24%)');
+			c.lineCap = 'round';
+			c.strokeStyle = PENCIL;
+			c.lineWidth = 16;
+			c.beginPath();
+			c.moveTo(120, 1060);
+			c.lineTo(160, 640);
+			c.lineTo(520, 600);
+			c.lineTo(560, 220);
+			c.moveTo(160, 640);
+			c.lineTo(110, 240);
+			c.moveTo(520, 600);
+			c.lineTo(800, 860);
+			c.stroke();
+			c.strokeStyle = 'rgb(60 120 200 / 55%)';
+			c.lineWidth = 26;
+			c.beginPath();
+			c.moveTo(620, 1150);
+			c.bezierCurveTo(700, 1000, 820, 1020, 880, 900);
+			c.stroke();
+			c.fillStyle = 'rgb(60 160 90 / 35%)';
+			c.beginPath();
+			c.ellipse(330, 880, 120, 90, 0.2, 0, 7);
+			c.fill();
+			hand(c, r, 'park', 290, 890, { size: 30, ink: GREEN });
+			hand(c, r, 'Station', 80, 1110, { size: 30, ink: BLACK });
+			hand(c, r, 'bakery', 560, 560, { size: 30, ink: BLACK });
+			c.fillStyle = RED;
+			c.beginPath();
+			c.arc(560, 210, 18, 0, 7);
+			c.fill();
+			hand(c, r, 'Anna’s — 3rd floor, buzzer 7', 330, 160, { size: 32, ink: RED });
+			hand(c, r, 'left at the lights', 200, 700, { size: 28, ink: BLUE, tilt: -0.06 });
+		},
+		/* an invoice */ (c, r) => {
+			paper(c, r, [255, 255, 255], 0.3);
+			c.fillStyle = 'rgb(40 90 200)';
+			c.fillRect(90, 90, 54, 54);
+			type(c, 'Brightside Studio', 165, 132, { size: 34, weight: 700 });
+			type(c, 'INVOICE', 810, 132, { size: 30, weight: 700, ink: 'rgb(40 90 200)', align: 'right' });
+			[
+				['Invoice no.', '2026-118'],
+				['Date', '15 December 2026'],
+				['Due', '14 January 2027']
+			].forEach(([k, v], i) => {
+				type(c, k, 520, 220 + i * 36, { size: 22, ink: 'rgb(110 110 120)' });
+				type(c, v, 810, 220 + i * 36, { size: 22, align: 'right' });
+			});
+			type(c, 'Billed to', 90, 220, { size: 22, ink: 'rgb(110 110 120)' });
+			['Lena Morris', '8 Harbour Lane', 'Bristol BS1 4QA'].forEach((l, i) =>
+				type(c, l, 90, 256 + i * 32, { size: 24 })
+			);
+			c.fillStyle = 'rgb(240 243 250)';
+			c.fillRect(90, 420, 720, 56);
+			type(c, 'Description', 110, 457, { size: 22, weight: 600 });
+			type(c, 'Amount', 790, 457, { size: 22, weight: 600, align: 'right' });
+			[
+				['Logo design', '650.00'],
+				['Business cards, 500', '120.00'],
+				['Website banner', '180.00'],
+				['Revisions (2 h)', '90.00']
+			].forEach(([d, a], i) => {
+				type(c, d, 110, 530 + i * 60, { size: 24 });
+				type(c, a, 790, 530 + i * 60, { size: 24, align: 'right' });
+				c.fillStyle = 'rgb(225 228 235)';
+				c.fillRect(90, 548 + i * 60, 720, 2);
+			});
+			type(c, 'Total', 560, 830, { size: 30, weight: 700 });
+			type(c, '€ 1,040.00', 790, 830, { size: 30, weight: 700, align: 'right' });
+			type(c, 'Thank you for your business.', 90, 1080, { size: 22, ink: 'rgb(110 110 120)' });
+			hand(c, r, 'paid 20/12', 120, 960, { size: 40, ink: GREEN, tilt: -0.1 });
+		},
+		/* a week planner */ (c, r) => {
+			paper(c, r, [253, 252, 248], 0.4);
+			type(c, 'December', 90, 120, { size: 48, weight: 700, font: SERIF });
+			type(c, 'Week 51', 810, 120, { size: 24, ink: 'rgb(120 120 130)', align: 'right' });
+			const days = ['Mon 14', 'Tue 15', 'Wed 16', 'Thu 17', 'Fri 18', 'Sat 19', 'Sun 20'],
+				notes = [
+					'Dentist 9:30',
+					'Call mum',
+					'Gym · pay rent',
+					'',
+					'Pizza with Leo 20:00',
+					'Market, then bike ride',
+					'Rest!'
+				];
+			days.forEach((d, i) => {
+				const y = 180 + i * 140;
+				c.fillStyle = i > 4 ? 'rgb(255 240 230)' : 'rgb(240 244 252)';
+				c.fillRect(90, y, 720, 124);
+				type(c, d, 110, y + 44, { size: 24, weight: 600, ink: i > 4 ? 'rgb(200 90 60)' : 'rgb(50 80 160)' });
+				if (notes[i]) hand(c, r, notes[i], 260, y + 76, { size: 34, ink: i === 4 ? RED : BLUE });
+			});
+		},
+		/* a letter */ (c, r) => {
+			paper(c, r, [255, 255, 253], 0.4);
+			type(c, 'Lena Morris', 810, 140, { size: 24, weight: 600, align: 'right' });
+			type(c, '8 Harbour Lane, Bristol', 810, 174, { size: 22, ink: 'rgb(110 110 120)', align: 'right' });
+			type(c, '15 December 2026', 90, 280, { size: 24 });
+			type(c, 'Dear Mr Hale,', 90, 360, { size: 26 });
+			column(
+				c,
+				'Thank you for showing us the flat on Saturday. We would be glad to take it from the first of February, as we discussed, and I enclose the signed form together with a copy of my last three payslips. Please let me know if there is anything else you need from us, or a day that suits you to hand over the keys. We are very much looking forward to moving in.'.split(
+					' '
+				),
+				{
+					left: 90,
+					right: 810,
+					top: 430,
+					lead: 44,
+					size: 26,
+					font: SANS
+				}
+			);
+			type(c, 'Kind regards,', 90, 860, { size: 26 });
+			hand(c, r, 'Lena Morris', 90, 950, { size: 54, ink: BLUE, font: QUICK });
+			fold(c, 400);
+			fold(c, 800);
+		},
+		/* homework */ (c, r) => {
+			paper(c, r, [255, 255, 255], 0.3);
+			type(c, 'Fractions — practice', 90, 130, { size: 40, weight: 700 });
+			type(c, 'Name:', 90, 190, { size: 24, ink: 'rgb(110 110 120)' });
+			hand(c, r, 'Mia', 180, 192, { size: 34, ink: PENCIL });
+			const sums = [
+				['1/2 + 1/4 =', '3/4', true],
+				['2/3 + 1/6 =', '5/6', true],
+				['3/5 - 1/10 =', '1/2', true],
+				['1/3 × 3/4 =', '1/4', true],
+				['5/8 ÷ 1/2 =', '5/16', false],
+				['7/10 - 2/5 =', '3/10', true]
+			];
+			sums.forEach(([q, a, right], i) => {
+				const y = 300 + i * 120;
+				type(c, `${i + 1}.  ${q}`, 90, y, { size: 34 });
+				hand(c, r, a, 440, y + 4, { size: 40, ink: PENCIL });
+				if (right) tick(c, 620, y, RED);
+				else {
+					hand(c, r, '5/4', 560, y + 4, { size: 36, ink: RED });
+				}
+			});
+			hand(c, r, 'Well done! 5/6', 470, 1080, { size: 46, ink: RED, tilt: -0.08 });
+		},
+		/* a to-do list, on dotted paper */ (c, r) => {
+			paper(c, r, [252, 251, 247]);
+			c.fillStyle = 'rgb(150 160 175 / 50%)';
+			for (let y = 60; y < H; y += 40) for (let x = 40; x < W; x += 40) c.fillRect(x - 1.5, y - 1.5, 3, 3);
+			hand(c, r, 'To do', 100, 150, { size: 56, ink: BLACK });
+			[
+				'Book the car service',
+				'Return the library books',
+				'Birthday card for Dad',
+				'Renew the passport',
+				'Water the plants',
+				'Back up the phone'
+			].forEach((t, i) => {
+				const y = 260 + i * 100;
+				c.strokeStyle = BLACK;
+				c.lineWidth = 3;
+				c.strokeRect(100, y - 34, 36, 36);
+				hand(c, r, t, 170, y, { size: 38 });
+				if (i % 2 === 0) tick(c, 104, y - 8, GREEN);
+			});
+		}
+	];
+
+	globalThis.drawAll = async () => {
+		await document.fonts.ready;
+		return SHEETS.map((draw, i) => {
+			const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
+			const ctx = canvas.getContext('2d', { willReadFrequently: true });
+			ctx.textBaseline = 'alphabetic';
+			draw(ctx, rng(1000 + i * 77), i);
+			return canvas.toDataURL('image/jpeg', 0.8);
+		});
+	};
+</script>

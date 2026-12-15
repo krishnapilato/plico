@@ -1,0 +1,103 @@
+---
+import '@fontsource-variable/roboto-flex/wdth.css';
+import letters from '@fontsource-variable/roboto-flex/files/roboto-flex-latin-wdth-normal.woff2?url';
+import '../styles/app.css';
+import '../styles/reading-room.css';
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
+import { LANGUAGES, languageOf, wordsIn, type Language } from '../i18n/index.ts';
+
+interface Props {
+	title: string;
+	description: string;
+	/** A page search engines should not keep. */
+	hidden?: boolean;
+}
+
+const { title, description, hidden = false } = Astro.props;
+// Everything is refused, then only this site is allowed. The dev server needs more, so it goes without.
+const policy = [
+	"default-src 'none'",
+	"script-src 'self'",
+	"style-src 'self'",
+	"img-src 'self'",
+	"font-src 'self'",
+	"connect-src 'self'",
+	"base-uri 'none'",
+	"form-action 'none'",
+	"require-trusted-types-for 'script'",
+	"trusted-types 'none'"
+].join('; ');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = new URL(base, Astro.site).href.replace(/\/$/, '');
+const language = languageOf(Astro.currentLocale);
+const w = wordsIn(language);
+const languages = Object.entries(LANGUAGES) as [Language, string][];
+// The same page in the other languages.
+const path = Astro.url.pathname
+	.slice(base.length)
+	.replace(/^\/it(?=\/|$)/, '')
+	.replace(/^\//, '');
+const url = getAbsoluteLocaleUrl(language, path);
+---
+
+<!doctype html>
+<html lang={language}>
+	<head>
+		<meta charset="utf-8" />
+		{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy} />}
+		<meta name="referrer" content="no-referrer" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="theme-color" content="#111318" />
+		<meta name="description" content={description} />
+		{hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+		{!hidden &&
+			languages.map(([code]) => <link rel="alternate" hreflang={code} href={getAbsoluteLocaleUrl(code, path)} />)}
+		{!hidden && <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en', path)} />}
+		<link rel="preload" href={letters} as="font" type="font/woff2" crossorigin />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Plico" />
+		<meta property="og:locale" content={language === 'it' ? 'it_IT' : 'en_US'} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={url} />
+		<meta property="og:image" content={`${home}/og-card.jpg`} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={w.meta.image} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content={`${home}/og-card.jpg`} />
+		<title>{title}</title>
+		<link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+		<link rel="apple-touch-icon" href={`${base}/icon-180.png`} />
+		<link rel="sitemap" href={`${base}/sitemap.xml`} />
+		<slot name="head" />
+		<script>
+			import '../scripts/mail.ts';
+		</script>
+	</head>
+	<body>
+		{!hidden && (
+			<nav class="languages" aria-label={w.page.languages}>
+				{languages.map(([code, name]) => (
+					<a
+						href={getRelativeLocaleUrl(code, path)}
+						hreflang={code}
+						lang={code}
+						aria-current={code === language ? 'true' : undefined}
+					>
+						{name}
+					</a>
+				))}
+			</nav>
+		)}
+		<slot />
+		<aside class="banner" aria-label={w.page.report}>
+			<strong>{w.page.bug}</strong>
+			<span>
+				<a href="https://github.com/krishnapilato/plico/issues" data-mail="otalip.kanhsirk moc.liamg">
+					{w.page.write}
+				</a>
+			</span>
+		</aside>
+	</body>
+</html>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plico: a book page, a magazine page and a notebook sheet, lying one on another. Drawn by a script. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.88" android:scaleY="0.88">
+    <group android:pivotX="45.5" android:pivotY="53" android:rotation="-16">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M30.1,31h30.8a1.6,1.6 0,0 1,1.6,1.6v40.8a1.6,1.6 0,0 1,-1.6,1.6h-30.8a1.6,1.6 0,0 1,-1.6,-1.6v-40.8a1.6,1.6 0,0 1,1.6,-1.6z" />
+    </group>
+    <group android:pivotX="62.5" android:pivotY="49.5" android:rotation="12">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M47.1,27.5h30.8a1.6,1.6 0,0 1,1.6,1.6v40.8a1.6,1.6 0,0 1,-1.6,1.6h-30.8a1.6,1.6 0,0 1,-1.6,-1.6v-40.8a1.6,1.6 0,0 1,1.6,-1.6z" />
+    </group>
+    <group android:pivotX="53" android:pivotY="59" android:rotation="-3">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M37.6,37h30.8a1.6,1.6 0,0 1,1.6,1.6v34.9l-7.5,7.5h-24.9a1.6,1.6 0,0 1,-1.6,-1.6v-40.8a1.6,1.6 0,0 1,1.6,-1.6z" />
+    </group>
+    </group>
+</vector>

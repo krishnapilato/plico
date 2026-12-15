@@ -1,0 +1,145 @@
+{
+	"meta": {
+		"title": "Plico: le foto delle pagine in un solo PDF",
+		"description": "Lettere, appunti, libri interi: fotografa le pagine e Plico ne fa un PDF in ordine. App Android, senza account né cloud. Provala nel browser in un minuto.",
+		"app": "Fotografa le pagine, mettile in ordine, rendile leggibili e consegna un solo PDF. Funziona senza rete.",
+		"image": "Plico su un telefono: fotografie e documenti su un solo tavolo"
+	},
+	"page": {
+		"languages": "Lingua",
+		"bug": "Hai trovato un errore?",
+		"write": "Scrivimi",
+		"report": "Segnala un errore",
+		"next": "Avanti: {step}",
+		"step": "Passo {at} di 4",
+		"demo": "Scarica la demo"
+	},
+	"table": {
+		"author": "Disegnato su carta da",
+		"title": "Foto di pagine sparse. Un solo PDF, in ordine.",
+		"what": "Plico è l’app Android per le lettere nel cassetto, il libro da restituire, il faldone che si può solo fotografare. Tu scatti le foto; al documento pensa lei.",
+		"try": "Guarda come, in quattro passi, qui. Senza installare nulla.",
+		"start": "Prova subito",
+		"drag": "Oppure trascina sui fogli per scegliere i tuoi.",
+		"flat": "Questo browser non può disegnare il tavolo, ma tutto ciò che mostra è scritto qui sotto.",
+		"available": "Già disponibile, per Android 16 o successivo. Senza account, senza cloud.",
+		"pick": "Scegli i fogli"
+	},
+	"camera": {
+		"title": "Fotografa una pagina dopo l’altra.",
+		"body": "Luce e colore restano uguali dalla prima all’ultima pagina, il flash non scatta mai e ogni foto si numera da sola.",
+		"folio": "Prossima pagina",
+		"exposure": "Esposizione",
+		"locked": "Bloccata",
+		"flash": "Flash",
+		"off": "Spento",
+		"shot": "Scatta"
+	},
+	"list": {
+		"go": "mettile in ordine",
+		"title": "Mettile in ordine.",
+		"body": "Spostale come faresti su un tavolo vero. Nulla viene copiato, quindi è immediato.",
+		"try": "Trascina un foglio o usa le frecce. Toccane uno per aprirlo."
+	},
+	"sheet": {
+		"go": "rendi leggibile una pagina",
+		"title": "Troppo scura? Rendila leggibile.",
+		"body": "Cambia luce, contrasto e verso tutte le volte che vuoi. La foto che hai scattato resta com’era: premi Originale e guarda.",
+		"previous": "Pagina precedente",
+		"next": "Pagina successiva",
+		"light": "Luce",
+		"contrast": "Contrasto",
+		"rotate": "Ruota",
+		"original": "Originale",
+		"reset": "Annulla tutto"
+	},
+	"deliver": {
+		"go": "crea il PDF",
+		"title": "Consegna un solo PDF.",
+		"body": "Un file al posto di un mucchio di foto, a piena qualità. Questo è vero: lo scrive il tuo browser, e nulla esce dal tuo dispositivo.",
+		"write": "Scrivi il PDF",
+		"save": "Salva il PDF",
+		"everything": "Salva tutto",
+		"note": "Tutto: il PDF, gli originali, un indice e un codice di controllo per ognuno."
+	},
+	"open": {
+		"go": "portala con te",
+		"title": "Ora con le tue pagine.",
+		"body": "Sul telefono l’app funziona allo stesso modo, anche senza alcuna connessione. E ti fa cinque promesse.",
+		"facts": [
+			["I tuoi originali sono al sicuro.", "Ritagliata, ruotata o schiarita, la foto che hai scattato è sempre lì."],
+			[
+				"Non può andare online.",
+				"Non ha il permesso di usare internet: nessun account, nessun cloud, nessuna statistica."
+			],
+			["Chiede la fotocamera, e nient’altro.", "Per bloccare l’esposizione e tenere spento il flash."],
+			[
+				"Ciò che nascondi resta nascosto.",
+				"Un nome che copri sparisce da ogni copia che condividi o salvi; lo conserva solo il tuo originale."
+			],
+			["Non ti lega a sé.", "Quello che consegni è un normale PDF, che si apre ovunque."]
+		],
+		"privacy": "Come funziona la privacy",
+		"try": "Provala sul telefono",
+		"demo": "Per Android 16 o successivo, su telefoni e tablet a 64 bit. La demo si apre con questi fogli già sul tavolo. Arriva da GitHub, quindi Android ti avviserà che non viene da uno store.",
+		"next": "I fogli di questa pagina li ha disegnati un programma; il PDF, l’indice e i codici di controllo sono veri. Il salvataggio dell’intera cartella arriverà anche nell’app."
+	},
+	"names": [
+		"Lista della spesa",
+		"Appunti di fisica",
+		"Le leggi di Newton",
+		"Pancake al limone",
+		"Scontrino",
+		"Romanzo, pagina 87",
+		"Indicazioni per Anna",
+		"Fattura",
+		"Agenda della settimana",
+		"Lettera al padrone di casa",
+		"Compiti sulle frazioni",
+		"Cose da fare"
+	],
+	"live": {
+		"start_one": "Prova con {count} foglio",
+		"start_other": "Prova con {count} fogli",
+		"picked": "{name}, pagina {page}.",
+		"back": "{name}: rimesso sul tavolo.",
+		"moved": "{name}: ora è la pagina {page}.",
+		"later": "Sposta dopo: {name}",
+		"earlier": "Sposta prima: {name}",
+		"kept": "Pagina {folio} salvata.",
+		"reset": "Modifiche annullate. L’originale è intatto.",
+		"gathered_one": "{count} foglio raccolto.",
+		"gathered_other": "{count} fogli raccolti.",
+		"leaf": "{name}, pagina {page} di {count}",
+		"plain": "Nessuna modifica: la foto entra nel PDF proprio come l’hai scattata.",
+		"changes": "{steps}. {cost}",
+		"rotate": "Ruotata di {value}°",
+		"light": "Luce {value}",
+		"contrast": "Contrasto {value}",
+		"redrawn": "Nel PDF va una nuova copia; la tua foto resta.",
+		"intact": "La tua foto entra a piena qualità.",
+		"writing": "Pagina {page} di {count}",
+		"made_one": "{count} pagina, {size}, pronta in {time} ms.",
+		"made_other": "{count} pagine, {size}, pronte in {time} ms.",
+		"same_one": "{count} foto è dentro proprio come l’hai scattata.",
+		"same_other": "{count} foto sono dentro proprio come le hai scattate.",
+		"redone_one": "{count} è stata ridisegnata dall’originale con le tue modifiche.",
+		"redone_other": "{count} sono state ridisegnate dagli originali con le tue modifiche.",
+		"written": "Il PDF è scritto.",
+		"failed": "Una foto non si è caricata. Controlla la connessione, poi scrivi di nuovo il PDF."
+	},
+	"privacy": {
+		"title": "Come funziona la privacy",
+		"head": "Privacy, Plico",
+		"description": "Che cosa fa questa pagina con i dati, e come funziona la privacy in Plico, l’app Android che non può andare online.",
+		"updated": "Ultimo aggiornamento: 14 dicembre 2026.",
+		"here": "In questa pagina",
+		"here_body": "Nessun cookie, nessun account, nessuna statistica, nulla conservato nel browser. Caratteri, immagini e codice arrivano da questo sito. I fogli sono esempi; il PDF e la cartella li scrive il tuo browser e restano sul tuo dispositivo. L’azienda che ospita il sito vede i dati normali di una richiesta web, come il tuo indirizzo.",
+		"app": "Nell’app",
+		"app_body": "Chiede la fotocamera e nient’altro. Non ha il permesso di usare internet, quindi non può inviare nulla. Foto e documenti restano nello spazio privato dell’app, fuori dal backup nel cloud di Google, finché non li condividi o li elimini.",
+		"app_more": "Non raccolgo nulla, quindi non c’è nulla da chiedermi o da farmi cancellare: ciò che elimini nell’app, o disinstallando l’app, sparisce dal telefono. Ciò che condividi va dove lo mandi tu.",
+		"ask": "A chi chiedere",
+		"ask_body": "Khova Krishna Pilato, che realizza Plico. Scrivi dal link in fondo a questa pagina, oppure su",
+		"home": "Torna al tavolo"
+	}
+}

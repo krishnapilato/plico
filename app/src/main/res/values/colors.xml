@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- White behind the sheets of the icon, as Google's own icons are. -->
+    <color name="icon_background">#FFFFFF</color>
+    <color name="surface">#111318</color>
+</resources>
