@@ -4,7 +4,9 @@ import android.content.Context
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -150,11 +153,11 @@ private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit)
 
 @Composable
 private fun Opening(modifier: Modifier = Modifier) = Card(modifier) {
-    Icon(
-        painterResource(R.drawable.logo),
+    // The icon as the launcher shows it: its sheets, in their colours, on white.
+    Image(
+        painterResource(R.drawable.ic_launcher_foreground),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(56.dp),
+        modifier = Modifier.size(88.dp).background(Color.White, CircleShape),
     )
     Text(
         stringResource(R.string.credits_author),

@@ -75,9 +75,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -93,19 +95,29 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import coil3.SingletonImageLoader
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.size.Size
 import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.data.Limits
 import com.khovakrishnapilato.pixelpaper.data.TableFilter
 import com.khovakrishnapilato.pixelpaper.data.TableSort
 import com.khovakrishnapilato.pixelpaper.data.db.ItemKind
 import com.khovakrishnapilato.pixelpaper.data.db.TableItem
+import com.khovakrishnapilato.pixelpaper.media.Thumbnail
 import com.khovakrishnapilato.pixelpaper.ui.Place
 import com.khovakrishnapilato.pixelpaper.ui.components.ActionIcon
+import com.khovakrishnapilato.pixelpaper.ui.components.COMPACT_TILE
 import com.khovakrishnapilato.pixelpaper.ui.components.ConfirmDialog
 import com.khovakrishnapilato.pixelpaper.ui.components.EmptyState
 import com.khovakrishnapilato.pixelpaper.ui.components.ItemGrid
 import com.khovakrishnapilato.pixelpaper.ui.components.LeaveWithKeyboard
 import com.khovakrishnapilato.pixelpaper.ui.components.RollingNumber
+import com.khovakrishnapilato.pixelpaper.ui.components.TILE
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 
@@ -259,9 +271,23 @@ private fun TableContent(
     val compact by model.compact.collectAsStateWithLifecycle()
     val query by model.query.collectAsStateWithLifecycle()
     val direction = LocalLayoutDirection.current
-    // The splash waits for this: the count, and the first rows of the table.
+    // The splash waits for this: the count, the first rows, and the pictures of a screen of them in memory.
     val loaded = count == 0 || (count != null && items.loadState.refresh is LoadState.NotLoading)
-    LaunchedEffect(loaded) { if (loaded) model.ready() }
+    val context = LocalPlatformContext.current
+    val window = LocalWindowInfo.current.containerSize
+    val side = with(LocalDensity.current) { (if (compact) COMPACT_TILE else TILE).toPx() }
+    LaunchedEffect(loaded) {
+        if (!loaded) return@LaunchedEffect
+        val screen = (window.width / side + 1).toInt() * (window.height / side + 1).toInt()
+        val loader = SingletonImageLoader.get(context)
+        // A thumbnail is small: whole, it serves every tile size the memory cache is later asked for.
+        coroutineScope {
+            items.itemSnapshotList.take(screen).mapNotNull { item -> item?.cover?.let { Thumbnail(it, item.recipe) } }
+                .map { async { loader.execute(ImageRequest.Builder(context).data(it).size(Size.ORIGINAL).build()) } }
+                .awaitAll()
+        }
+        model.ready()
+    }
     val grid = rememberLazyGridState()
     // Another order, another filter or another search is another table: it is read from its top.
     LaunchedEffect(model, grid) {

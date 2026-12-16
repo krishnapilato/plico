@@ -34,8 +34,8 @@ android {
         minSdk = 36
         targetSdk = 37
         // The date of the build and its number that day: always rising, as Play wants.
-        versionCode = 26121501
-        versionName = "1.0.0"
+        versionCode = 26121601
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Every test on a phone starts from an app that was just installed.
         testInstrumentationRunnerArguments["clearPackageData"] = "true"

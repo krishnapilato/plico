@@ -48,6 +48,8 @@ starting again, so the old page can dissolve into the new one.
 
 **Licenses are the end credits.** The names roll as after a film and each one opens its whole license, kept in the app.
 
+**Four seconds of opening, at every start.** A decision of experience, not of loading: the sheets of the icon land one after another and the name is written under them, letter by letter, in four seconds that the animation fills from start to end. Behind it the table is read and its first pictures are put in memory, so that it then appears whole. A library slower than that is waited for, never past six and a half seconds.
+
 **Phones only.** The release APK carries arm64 libraries: the app is for 64-bit phones and tablets.
 
 **Android 16 and up.** Built for Android 17 (compiled against 37.2, targets 37), installable from Android 16, as the web page

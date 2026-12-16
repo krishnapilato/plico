@@ -171,7 +171,7 @@ a {
 	margin: -16px 0 0 -16px;
 	border-radius: 50%;
 	font-size: 0.9375rem;
-	font-weight: 650;
+	font-weight: 600;
 	color: var(--on-primary);
 	background: var(--primary);
 	box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
@@ -211,6 +211,12 @@ section {
 	gap: 1rem;
 	max-width: min(26rem, 36vw);
 	pointer-events: auto;
+}
+
+/* The app icon, as the phone shows it. */
+.mark {
+	border-radius: 12px;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
 }
 
 .byline {
@@ -436,7 +442,7 @@ section {
 .order li::before {
 	width: 1.6em;
 	font-variant-numeric: tabular-nums;
-	font-weight: 650;
+	font-weight: 600;
 	color: var(--primary);
 	content: counter(page);
 }
@@ -789,8 +795,8 @@ dd {
 		order: -2;
 	}
 
-	/* The author signs at the very top. */
-	.words > :is(.byline, .step) {
+	/* The icon and the author sign at the very top. */
+	.words > :is(.mark, .byline, .step) {
 		order: -3;
 	}
 

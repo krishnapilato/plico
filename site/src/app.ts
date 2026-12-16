@@ -11,7 +11,7 @@ export const about = (description: string, url: string, language: string): objec
 	description,
 	inLanguage: language,
 	url,
-	image: `${HOME}og-card.jpg`,
+	image: `${HOME}plico-card.jpg`,
 	operatingSystem: 'Android 16 or later',
 	applicationCategory: 'ProductivityApplication',
 	downloadUrl: 'https://github.com/krishnapilato/plico/releases/latest',

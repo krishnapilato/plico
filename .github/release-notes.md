@@ -6,6 +6,13 @@ internet permission. Try it first in the browser: <https://krishnapilato.github.
 > sees it as another app: it installs next to the old one and starts empty. Share or save your photos and documents from the
 > old app **before** you uninstall it, or they go with it.
 
+## New in 1.0.1
+
+- **An opening.** For four seconds the sheets of the icon land one on another and the name is written under them, while
+  the table is read behind: it then appears whole, every picture in place.
+- **One icon everywhere.** The pile of paper is now also on the site, in its previews on social networks, in the credits,
+  in the themed icon and beside the link to the site.
+
 ## What it does
 
 - **One table.** Photographs and documents lie together; a search bar at the top filters them in place, and round

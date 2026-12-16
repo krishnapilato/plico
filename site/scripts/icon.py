@@ -83,7 +83,74 @@ def hexa(color, alpha):
     a = round(alpha * 255)
     return f"#{a:02X}{color[1:]}" if a < 255 else color
 
-def vector(mono=False):
+GAP = 2.2  # between the sheets of the one-colour mark
+
+def corners(s, grow):
+    """The corners of a sheet as it lies, grown by [grow], the other way round from a rectangle: a hole when cut out."""
+    import math
+    a = math.radians(s["angle"])
+    w, h = W / 2 + grow, H / 2 + grow
+    points = [(-w, -h), (-w, h), (w, h), (w, -h)]
+    xy = [(s["cx"] + x * math.cos(a) - y * math.sin(a), s["cy"] + x * math.sin(a) + y * math.cos(a)) for x, y in points]
+    return "M" + "L".join(f"{x:.2f},{y:.2f}" for x, y in xy) + "Z"
+
+OUTSIDE = "M-60,-60H168V168H-60Z"
+
+def mark(size, scale):
+    """The mark in one colour, for themed icons and small places: three sheets, each cut out of the one below."""
+    book_, magazine_, front = SHEETS
+    x, y = front["cx"] - W / 2, front["cy"] - H / 2
+    lines = "".join(rect(x + 8.5, y + 10.8 + i * 5, w, 2, 1) for i, w in enumerate([20, 23, 15, 21, 12]))
+    rotated = lambda s, d, extra="": (f'<group android:pivotX="{s["cx"]}" android:pivotY="{s["cy"]}" '
+                                       f'android:rotation="{s["angle"]}"><path android:fillColor="#FFFFFFFF"{extra} '
+                                       f'android:pathData="{tidy(d)}" /></group>')
+    return "\n".join([
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<!-- Plico in one colour: the sheets of the icon, each cut out of the one below. Drawn by site/scripts/icon.py. -->',
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
+        f'    android:width="{size}dp" android:height="{size}dp" android:viewportWidth="108" android:viewportHeight="108">',
+        f'    <group android:pivotX="54" android:pivotY="55" android:scaleX="{scale}" android:scaleY="{scale}">',
+        '        <group>',
+        f'            <clip-path android:pathData="{OUTSIDE}{corners(front, GAP)}" />',
+        '            <group>',
+        f'                <clip-path android:pathData="{OUTSIDE}{corners(magazine_, GAP)}" />',
+        '                ' + rotated(book_, book_["outline"]),
+        '            </group>',
+        '            ' + rotated(magazine_, magazine_["outline"]),
+        '        </group>',
+        '        ' + rotated(front, front["outline"] + lines, ' android:fillType="evenOdd"'),
+        '    </group>',
+        '</vector>',
+    ]) + "\n"
+
+DROP = 80  # how far above its place each sheet starts: out of the circle the splash shows
+FALL = 900  # ms each sheet takes to land
+STAGGER = 650  # ms between one sheet and the next
+
+def splash():
+    """The splash icon: the sheets of the icon fall onto the white one after another, book first."""
+    body = vector(drop=True).split("\n", 1)[1].replace(
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
+        '<vector')
+    fall = lambda i: (f'    <target android:name="sheet{i}"><aapt:attr name="android:animation">'
+                      f'<objectAnimator android:propertyName="translateY" android:valueFrom="-{DROP}" android:valueTo="0" '
+                      f'android:startOffset="{i * STAGGER}" android:duration="{FALL}" '
+                      f'android:interpolator="@android:interpolator/fast_out_slow_in" /></aapt:attr></target>')
+    return "\n".join([
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<!-- The splash: the sheets of the icon land one on another while the table loads. Drawn by site/scripts/icon.py. -->',
+        '<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"',
+        '    xmlns:aapt="http://schemas.android.com/aapt">',
+        '    <aapt:attr name="android:drawable">',
+        body.rstrip("\n"),
+        '    </aapt:attr>',
+        *[fall(i) for i in range(len(SHEETS))],
+        '</animated-vector>',
+    ]) + "\n"
+
+def vector(mono=False, drop=False):
+    if mono:
+        return mark(108, SCALE)
     out = ['<?xml version="1.0" encoding="utf-8"?>',
            '<!-- Plico: a book page, a magazine page and a notebook sheet, lying one on another. Drawn by a script. -->',
            '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
@@ -91,12 +158,11 @@ def vector(mono=False):
            '    android:viewportWidth="108"', '    android:viewportHeight="108">',
            # Within the circle a launcher may cut it to, corners included.
            f'    <group android:pivotX="54" android:pivotY="54" android:scaleX="{SCALE}" android:scaleY="{SCALE}">']
-    for s in SHEETS:
+    for i, s in enumerate(SHEETS):
+        if drop:
+            out.append(f'    <group android:name="sheet{i}" android:translateY="-{DROP}">')
         out.append(f'    <group android:pivotX="{s["cx"]}" android:pivotY="{s["cy"]}" android:rotation="{s["angle"]}">')
-        if mono:
-            # Each sheet is cut out of the one below by a margin of nothing, so they read as three.
-            out.append(f'        <path android:fillColor="#FFFFFFFF" android:pathData="{tidy(s["outline"])}" />')
-        else:
+        if True:
             for d, fill, alpha, stroke in s["shapes"]:
                 attrs = f'android:pathData="{tidy(d)}"'
                 if fill:
@@ -105,6 +171,8 @@ def vector(mono=False):
                     attrs = f'android:strokeColor="{hexa(stroke[0], alpha)}" android:strokeWidth="{stroke[1]}" ' + attrs
                 out.append(f'        <path {attrs} />')
         out.append('    </group>')
+        if drop:
+            out.append('    </group>')
     out.append('    </group>')
     out.append('</vector>')
     return "\n".join(out) + "\n"
@@ -131,5 +199,8 @@ if __name__ == "__main__":
     root = sys.argv[1]
     open(f"{root}/app/src/main/res/drawable/ic_launcher_foreground.xml", "w", newline="\n").write(vector())
     open(f"{root}/app/src/main/res/drawable/ic_launcher_monochrome.xml", "w", newline="\n").write(vector(mono=True))
-    open(f"{root}/site/public/favicon.svg", "w", newline="\n").write(svg() + "\n")
+    open(f"{root}/app/src/main/res/drawable/splash.xml", "w", newline="\n").write(splash())
+    open(f"{root}/app/src/main/res/drawable/logo.xml", "w", newline="\n").write(mark(24, 1.5))
+    open(f"{root}/site/public/plico-icon.svg", "w", newline="\n").write(svg() + "\n")
+    open(f"{root}/docs/logo.svg", "w", newline="\n").write(svg() + "\n")
     open(sys.argv[2], "w", newline="\n").write(svg("0 0 108 108"))

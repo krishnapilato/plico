@@ -64,7 +64,7 @@ fun ItemGrid(
     val haptics = LocalHapticFeedback.current
     AutoScroll(state, speed)
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(if (compact) 84.dp else 112.dp),
+        columns = GridCells.Adaptive(if (compact) COMPACT_TILE else TILE),
         state = state,
         contentPadding = contentPadding,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -181,3 +181,7 @@ internal fun edgeSpeed(y: Float, height: Float, edge: Float): Float = when {
 
 private val EDGE = 96.dp
 private const val MAX_SPEED = 28f
+
+/** The narrowest a tile may be: the grid fits as many as it can. */
+val TILE = 112.dp
+val COMPACT_TILE = 84.dp

@@ -1,23 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Plico: a sheet, its corner turned and its band below. -->
+<!-- Plico in one colour: the sheets of the icon, each cut out of the one below. Drawn by site/scripts/icon.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:scaleX="1.75"
-        android:scaleY="1.75">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M38,26H59.5V38.5A2,2 0,0 0,61.5 40.5H74V62H34V30A4,4 0,0 1,38 26Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M62,26L74,38H64A2,2 0,0 1,62 36Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M34,64.5H74V78A4,4 0,0 1,70 82H38A4,4 0,0 1,34 78Z" />
+    android:width="24dp" android:height="24dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="55" android:scaleX="1.5" android:scaleY="1.5">
+        <group>
+            <clip-path android:pathData="M-60,-60H168V168H-60ZM32.56,35.84L35.09,84.17L73.44,82.16L70.91,33.83Z" />
+            <group>
+                <clip-path android:pathData="M-60,-60H168V168H-60ZM48.75,21.84L38.69,69.18L76.25,77.16L86.31,29.82Z" />
+                <group android:pivotX="45.5" android:pivotY="53" android:rotation="-16"><path android:fillColor="#FFFFFFFF" android:pathData="M30.1,31h30.8a1.6,1.6 0,0 1,1.6,1.6v40.8a1.6,1.6 0,0 1,-1.6,1.6h-30.8a1.6,1.6 0,0 1,-1.6,-1.6v-40.8a1.6,1.6 0,0 1,1.6,-1.6z" /></group>
+            </group>
+            <group android:pivotX="62.5" android:pivotY="49.5" android:rotation="12"><path android:fillColor="#FFFFFFFF" android:pathData="M47.1,27.5h30.8a1.6,1.6 0,0 1,1.6,1.6v40.8a1.6,1.6 0,0 1,-1.6,1.6h-30.8a1.6,1.6 0,0 1,-1.6,-1.6v-40.8a1.6,1.6 0,0 1,1.6,-1.6z" /></group>
+        </group>
+        <group android:pivotX="53" android:pivotY="59" android:rotation="-3"><path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M37.6,37h30.8a1.6,1.6 0,0 1,1.6,1.6v34.9l-7.5,7.5h-24.9a1.6,1.6 0,0 1,-1.6,-1.6v-40.8a1.6,1.6 0,0 1,1.6,-1.6zM45.5,47.8h18a1,1 0,0 1,1,1v0a1,1 0,0 1,-1,1h-18a1,1 0,0 1,-1,-1v0a1,1 0,0 1,1,-1zM45.5,52.8h21a1,1 0,0 1,1,1v0a1,1 0,0 1,-1,1h-21a1,1 0,0 1,-1,-1v0a1,1 0,0 1,1,-1zM45.5,57.8h13a1,1 0,0 1,1,1v0a1,1 0,0 1,-1,1h-13a1,1 0,0 1,-1,-1v0a1,1 0,0 1,1,-1zM45.5,62.8h19a1,1 0,0 1,1,1v0a1,1 0,0 1,-1,1h-19a1,1 0,0 1,-1,-1v0a1,1 0,0 1,1,-1zM45.5,67.8h10a1,1 0,0 1,1,1v0a1,1 0,0 1,-1,1h-10a1,1 0,0 1,-1,-1v0a1,1 0,0 1,1,-1z" /></group>
     </group>
 </vector>
