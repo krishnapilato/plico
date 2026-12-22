@@ -37,7 +37,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # Types, lint, format, unused code, build, size budgets, browser tests.
       - run: npm run ci
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: site/dist
 
