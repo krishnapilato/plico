@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RATIO, untidy, type Area } from './layout.ts';
 import { ANGLE, FAR as LAMP_FAR, NEAR as LAMP_NEAR, softenShadows } from './shadow.ts';
-import { Sheet, sheetGeometry } from './sheet.ts';
+import { patch, Sheet, sheetGeometry } from './sheet.ts';
 
 /** How many world units tall the window is. */
 const TALL = 10;
@@ -72,6 +72,10 @@ export class Stage {
 	private readonly lamp = new THREE.SpotLight(0xfff4e6, 2.7, 0, ANGLE, 1, 0);
 	private readonly lampGoal = new THREE.Vector3();
 	private readonly band: THREE.Mesh;
+	private readonly wool: THREE.MeshStandardMaterial;
+	/** One white dot. With no picture at all the graphics card would have to be taught again, and the page would halt. */
+	private readonly pale = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+	private readonly sky = new THREE.HemisphereLight(0xd5def2, 0x20232c, 0.95);
 	private bandAt = 0;
 	private bandGoal = 0;
 	private bandPlace: Area & { z: number } = { x: 0, y: 0, w: 1, h: 1, z: 0 };
@@ -80,6 +84,10 @@ export class Stage {
 	/** Called after every drawing, with the sheets where they are now. */
 	ondraw: (() => void) | undefined;
 	still = false;
+	/** Seen through a phone held in a hand: never quite steady. */
+	live = false;
+	private held = 0;
+	private clock = 0;
 
 	constructor(
 		readonly canvas: HTMLCanvasElement,
@@ -91,13 +99,12 @@ export class Stage {
 		this.renderer.shadowMap.enabled = true;
 		this.renderer.shadowMap.type = THREE.BasicShadowMap;
 		this.renderer.toneMapping = THREE.NeutralToneMapping;
-		this.renderer.setClearColor(0x0c0f15);
 		this.camera.position.z = FAR;
 		const top = wool();
-		const desk = new THREE.Mesh(
-			new THREE.PlaneGeometry(60, 40),
-			new THREE.MeshStandardMaterial({ map: top, bumpMap: top, bumpScale: 2.2, color: 0x8494b4, roughness: 1 })
-		);
+		this.pale.colorSpace = THREE.SRGBColorSpace;
+		this.pale.needsUpdate = true;
+		this.wool = new THREE.MeshStandardMaterial({ map: top, bumpMap: top, bumpScale: 2.2, roughness: 1 });
+		const desk = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), this.wool);
 		desk.receiveShadow = true;
 		this.lamp.castShadow = true;
 		this.lamp.shadow.mapSize.set(2048, 2048);
@@ -111,7 +118,7 @@ export class Stage {
 		);
 		this.band.castShadow = true;
 		this.band.visible = false;
-		this.scene.add(desk, this.lamp, this.lamp.target, this.band, new THREE.HemisphereLight(0xd5def2, 0x20232c, 0.95));
+		this.scene.add(desk, this.lamp, this.lamp.target, this.band, this.sky);
 		// A phone takes the graphics card back in the background: once it returns, the table is drawn again.
 		canvas.addEventListener('webglcontextrestored', () => {
 			this.wake();
@@ -167,6 +174,45 @@ export class Stage {
 		this.wake();
 	}
 
+	/** The same table in the evening or by day: other wool, and more sky in the shadows. */
+	day(on: boolean): void {
+		patch.dark = on ? 0.13 : 0.42;
+		for (const sheet of this.sheets) sheet.place();
+		this.renderer.setClearColor(on ? 0xe6e8f0 : 0x0c0f15);
+		// By day the wool is pale and even: only its relief shows.
+		this.wool.map = on ? this.pale : this.wool.bumpMap;
+		this.wool.bumpScale = on ? 0.8 : 2.2;
+		this.wool.color.set(on ? 0xdfe4f0 : 0x8494b4);
+		this.sky.color.set(on ? 0xf2f5ff : 0xd5def2);
+		this.sky.groundColor.set(on ? 0x9aa0ad : 0x20232c);
+		this.sky.intensity = on ? 1.7 : 0.95;
+		this.renderer.render(this.scene, this.camera);
+	}
+
+	/** What the camera sees at this moment, as a photograph. */
+	photograph({ left, top, width, height }: DOMRect): HTMLCanvasElement {
+		const photo = document.createElement('canvas');
+		photo.width = 360;
+		photo.height = Math.round((360 * height) / width);
+		const scale = this.canvas.width / this.canvas.clientWidth;
+		// Drawn now: a moment later the picture on the graphics card is gone.
+		this.renderer.render(this.scene, this.camera);
+		photo
+			.getContext('2d')
+			?.drawImage(
+				this.canvas,
+				left * scale,
+				top * scale,
+				width * scale,
+				height * scale,
+				0,
+				0,
+				photo.width,
+				photo.height
+			);
+		return photo;
+	}
+
 	light(area: Area, jump: boolean): void {
 		this.lampGoal.set(area.x, area.y, 0);
 		if (jump) this.lamp.target.position.copy(this.lampGoal);
@@ -215,10 +261,26 @@ export class Stage {
 			sheet.place();
 		}
 		moving = this.follow(seconds) || moving;
+		moving = this.hold(seconds) || moving;
 		this.renderer.render(this.scene, this.camera);
 		this.ondraw?.();
 		this.frame = moving ? requestAnimationFrame(this.tick) : 0;
 	};
+
+	/** A hand breathes and drifts, slowly and never twice the same. Put down, the view comes back level. */
+	private hold(seconds: number): boolean {
+		const goal = this.live && !this.still ? 1 : 0;
+		this.held += (goal - this.held) * (1 - Math.exp(-seconds * 3));
+		if (goal === 0 && this.held < 0.004) this.held = 0;
+		this.clock += seconds;
+		const [t, much] = [this.clock, this.held];
+		const x = (Math.sin(t * 0.83) * 0.045 + Math.sin(t * 2.17 + 1) * 0.014 + Math.sin(t * 5.3) * 0.003) * much;
+		const y = (Math.sin(t * 0.61 + 2) * 0.05 + Math.sin(t * 1.73) * 0.016 + Math.sin(t * 6.1 + 1) * 0.003) * much;
+		this.camera.position.set(x, y, FAR + Math.sin(t * 0.47) * 0.12 * much);
+		// The wrist turns a little against the arm.
+		this.camera.rotation.set(-y * 0.018, x * 0.018, Math.sin(t * 0.71 + 0.6) * 0.0055 * much);
+		return this.held > 0;
+	}
 
 	/** Lamp and band. */
 	private follow(seconds: number): boolean {

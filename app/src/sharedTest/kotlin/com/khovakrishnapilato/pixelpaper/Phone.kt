@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isRoot
@@ -19,7 +18,6 @@ import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
-import com.khovakrishnapilato.pixelpaper.ui.INTRO
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -78,8 +76,6 @@ class Phone(private val rule: AppRule) {
     fun seesNoMore(name: String) = until("gone: $name") { nodes(named(name)).fetchSemanticsNodes().isEmpty() }
 
     fun find(name: String): SemanticsNodeInteraction {
-        // A person waits for the opening to lift before touching what lies under it.
-        until("opening over") { nodes(hasTestTag(INTRO)).fetchSemanticsNodes().isEmpty() }
         sees(name)
         // "Restore" is the button of that name, not "Restore all" beside it.
         val exact = nodes(hasText(name) or hasContentDescription(name))

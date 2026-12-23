@@ -12,7 +12,8 @@
 		"report": "Segnala un errore",
 		"next": "Avanti: {step}",
 		"step": "Passo {at} di 4",
-		"demo": "Scarica la demo"
+		"demo": "Scarica la demo",
+		"look": "Aspetto chiaro"
 	},
 	"table": {
 		"author": "Disegnato su carta da",
@@ -62,10 +63,25 @@
 		"everything": "Salva tutto",
 		"note": "Tutto: il PDF, gli originali, un indice e un codice di controllo per ognuno."
 	},
-	"open": {
-		"go": "portala con te",
-		"title": "Ora con le tue pagine.",
-		"body": "Sul telefono l’app funziona allo stesso modo, anche senza alcuna connessione. E ti fa cinque promesse.",
+	"film": {
+		"go": "guardala sul telefono",
+		"title": "Guardala sul telefono.",
+		"body": "Trenta secondi dell’app vera, registrata mentre gira su un emulatore. Tocca una riga per andare a quel punto.",
+		"steps": [
+			"Scegli le pagine e uniscile",
+			"Rendi pulita la carta",
+			"Evidenzia ciò che conta",
+			"Prova ad andare online: rifiutato"
+		],
+		"again": "Ricomincia",
+		"pause": "Pausa",
+		"alt": "Un filmato di Plico: tre pagine diventano un documento, una pagina viene pulita ed evidenziata, e Android rifiuta all’app di andare online.",
+		"phone": "Disegnato sul modello di un Pixel 11 Pro XL."
+	},
+	"promises": {
+		"go": "leggi le cinque promesse",
+		"title": "Cinque promesse.",
+		"body": "Non slogan: ognuna si può controllare.",
 		"facts": [
 			["I tuoi originali sono al sicuro.", "Ritagliata, ruotata o schiarita, la foto che hai scattato è sempre lì."],
 			[
@@ -78,7 +94,11 @@
 				"Un nome che copri sparisce da ogni copia che condividi o salvi; lo conserva solo il tuo originale."
 			],
 			["Non ti lega a sé.", "Quello che consegni è un normale PDF, che si apre ovunque."]
-		],
+		]
+	},
+	"open": {
+		"title": "Ora con le tue pagine.",
+		"body": "Sul telefono l’app funziona allo stesso modo, anche senza alcuna connessione.",
 		"privacy": "Come funziona la privacy",
 		"try": "Provala sul telefono",
 		"demo": "Per Android 16 o successivo, su telefoni e tablet a 64 bit. La demo si apre con questi fogli già sul tavolo. Arriva da GitHub, quindi Android ti avviserà che non viene da uno store.",
@@ -129,17 +149,43 @@
 		"failed": "Una foto non si è caricata. Controlla la connessione, poi scrivi di nuovo il PDF."
 	},
 	"privacy": {
-		"title": "Come funziona la privacy",
+		"title": "Le tue pagine restano sul telefono.",
 		"head": "Privacy, Plico",
-		"description": "Che cosa fa questa pagina con i dati, e come funziona la privacy in Plico, l’app Android che non può andare online.",
-		"updated": "Ultimo aggiornamento: 14 dicembre 2026.",
-		"here": "In questa pagina",
-		"here_body": "Nessun cookie, nessun account, nessuna statistica, nulla conservato nel browser. Caratteri, immagini e codice arrivano da questo sito. I fogli sono esempi; il PDF e la cartella li scrive il tuo browser e restano sul tuo dispositivo. L’azienda che ospita il sito vede i dati normali di una richiesta web, come il tuo indirizzo.",
-		"app": "Nell’app",
-		"app_body": "Chiede la fotocamera e nient’altro. Non ha il permesso di usare internet, quindi non può inviare nulla. Foto e documenti restano nello spazio privato dell’app, fuori dal backup nel cloud di Google, finché non li condividi o li elimini.",
-		"app_more": "Non raccolgo nulla, quindi non c’è nulla da chiedermi o da farmi cancellare: ciò che elimini nell’app, o disinstallando l’app, sparisce dal telefono. Ciò che condividi va dove lo mandi tu.",
-		"ask": "A chi chiedere",
-		"ask_body": "Khova Krishna Pilato, che realizza Plico. Scrivi dal link in fondo a questa pagina, oppure su",
+		"description": "Perché le pagine in Plico non possono uscire da sole dal telefono: le prove, dal codice dell’app e da Android.",
+		"lead": "Plico non ha modo di inviarle. Escono solo quando sei tu a condividerle o a salvarne una copia. Ecco le prove, dall’app e dal suo codice.",
+		"proofs": "Le prove",
+		"earlier": "Prova precedente",
+		"later": "Prova successiva",
+		"source": "Leggi il file",
+		"shot": "Plico prova ad aprire la sua pagina web e Android risponde: Permission denied (missing INTERNET permission?)",
+		"cards": [
+			[
+				"Ci prova, e Android rifiuta",
+				"Impostazioni, Privacy, Prova adesso. Ogni app senza il permesso di usare internet riceve questa risposta."
+			],
+			["Nessun permesso per internet", "Tolto dall’app finita, anche se una libreria lo chiede."],
+			["Solo la fotocamera", "L’unico permesso che ti chiede: per bloccare l’esposizione e tenere spento il flash."],
+			["Ogni versione è controllata", "Un permesso in più, e l’app non viene pubblicata."],
+			["Nemmeno in un backup", "Tutto ciò che l’app conserva resta fuori dal backup nel cloud di Google."],
+			["Una seconda serratura", "Se la rete riuscisse a entrare, nessun server sarebbe ritenuto affidabile."],
+			[
+				"Una cartella che apre solo Plico",
+				"Le tue foto sono nello spazio privato dell’app. Android tiene fuori le altre app."
+			]
+		],
+		"brief": [
+			[
+				"Nell’app",
+				"Nessun account, nessuna statistica, nulla di raccolto: non c’è nulla da chiedermi o da farmi cancellare. Elimini una pagina, o disinstalli l’app, e sparisce dal telefono. Se configuri un nuovo telefono via cavo o Wi-Fi, Android può spostarci le tue pagine direttamente."
+			],
+			["Quando condividi", "La copia che consegni va dove la mandi tu. Da lì valgono le regole di quell’app."],
+			[
+				"In questa pagina",
+				"Nessun cookie, nessuna statistica. I fogli sono esempi e il PDF lo scrive il tuo browser. Solo se scegli l’aspetto chiaro, il browser se lo ricorda. L’azienda che ospita il sito vede i dati normali di una richiesta web, come il tuo indirizzo."
+			]
+		],
+		"updated": "Ultimo aggiornamento: 23 dicembre 2026.",
+		"ask": "Domande? Scrivi a Khova Krishna Pilato, che realizza Plico, dal link qui sotto oppure su",
 		"home": "Torna al tavolo"
 	}
 }

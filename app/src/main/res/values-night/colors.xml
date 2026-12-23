@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only for who asked the app to look like the phone: by itself it is dark. -->
+<resources>
+    <color name="surface_system">@color/surface</color>
+    <bool name="light_bars">false</bool>
+</resources>

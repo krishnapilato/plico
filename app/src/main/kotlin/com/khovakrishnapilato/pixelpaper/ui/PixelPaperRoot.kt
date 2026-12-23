@@ -1,6 +1,11 @@
 package com.khovakrishnapilato.pixelpaper.ui
 
+import android.graphics.Color
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
@@ -8,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -41,6 +47,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.khovakrishnapilato.pixelpaper.AppContainer
 import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.data.TableQuery
+import com.khovakrishnapilato.pixelpaper.data.ThemeChoice
 import com.khovakrishnapilato.pixelpaper.state.Messages
 import com.khovakrishnapilato.pixelpaper.ui.camera.CameraScreen
 import com.khovakrishnapilato.pixelpaper.ui.camera.CameraViewModel
@@ -58,10 +65,12 @@ import com.khovakrishnapilato.pixelpaper.ui.settings.CreditsScreen
 import com.khovakrishnapilato.pixelpaper.ui.settings.LanguageScreen
 import com.khovakrishnapilato.pixelpaper.ui.settings.SettingsScreen
 import com.khovakrishnapilato.pixelpaper.ui.settings.SettingsViewModel
+import com.khovakrishnapilato.pixelpaper.ui.settings.ThemeScreen
 import com.khovakrishnapilato.pixelpaper.ui.storage.StorageScreen
 import com.khovakrishnapilato.pixelpaper.ui.storage.StorageViewModel
 import com.khovakrishnapilato.pixelpaper.ui.table.TableScreen
 import com.khovakrishnapilato.pixelpaper.ui.table.TableViewModel
+import com.khovakrishnapilato.pixelpaper.ui.theme.PixelPaperTheme
 import com.khovakrishnapilato.pixelpaper.ui.trash.TrashScreen
 import com.khovakrishnapilato.pixelpaper.ui.trash.TrashViewModel
 import com.khovakrishnapilato.pixelpaper.ui.tutorial.TutorialScreen
@@ -85,17 +94,53 @@ fun PixelPaperRoot(container: AppContainer, modifier: Modifier = Modifier) {
     LaunchedEffect(container) { container.tidying.start() }
     DeliveryEffect(container.handover, container.messages)
 
-    // The surface also decides the colour of every text that does not choose one.
-    Surface(modifier.fillMaxSize()) {
-        Box {
-            Box(Modifier.workBlur(container.work)) { Places(container, backStack) }
-            Snackbars(
-                messages = container.messages,
-                onUndo = { undo -> container.scope.launch { undo() } },
-                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 88.dp),
-            )
-            WorkOverlay(container.work)
+    val dark = when (ready.theme) {
+        ThemeChoice.DARK -> true
+        ThemeChoice.LIGHT -> false
+        ThemeChoice.SYSTEM -> isSystemInDarkTheme()
+    }
+    // The camera is dark by day too.
+    WindowLook(ready.theme, dark, darkBars = dark || backStack.lastOrNull() == Place.Camera)
+
+    PixelPaperTheme(dark) {
+        // The surface also decides the colour of every text that does not choose one.
+        Surface(modifier.fillMaxSize()) {
+            Box {
+                Box(Modifier.workBlur(container.work)) { Places(container, backStack) }
+                Snackbars(
+                    messages = container.messages,
+                    onUndo = { undo -> container.scope.launch { undo() } },
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 88.dp),
+                )
+                WorkOverlay(container.work)
+            }
         }
+    }
+}
+
+/** What lies around the screens: the bars of the system, the window behind, and what Android shows at the start. */
+@Composable
+private fun WindowLook(theme: ThemeChoice, dark: Boolean, darkBars: Boolean) {
+    val activity = LocalActivity.current as? ComponentActivity ?: return
+    LaunchedEffect(activity, darkBars) {
+        val bars = if (darkBars) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        activity.enableEdgeToEdge(bars, bars)
+    }
+    LaunchedEffect(activity, dark) {
+        activity.window.setBackgroundDrawableResource(if (dark) R.color.surface else R.color.surface_day)
+    }
+    LaunchedEffect(activity, theme) {
+        activity.splashScreen.setSplashScreenTheme(
+            when (theme) {
+                ThemeChoice.DARK -> R.style.Theme_PixelPaper
+                ThemeChoice.LIGHT -> R.style.Theme_PixelPaper_Day
+                ThemeChoice.SYSTEM -> R.style.Theme_PixelPaper_System
+            },
+        )
     }
 }
 
@@ -170,6 +215,7 @@ private fun Places(container: AppContainer, backStack: NavBackStack<NavKey>) {
                     entry<Place.Storage> {
                         StorageScreen(viewModel { StorageViewModel(container) }, go, back)
                     }
+                    entry<Place.Theme> { ThemeScreen(viewModel { SettingsViewModel(container) }, back) }
                     entry<Place.Language> { LanguageScreen(back) }
                     entry<Place.Licenses> { CreditsScreen(back) }
                     entry<Place.Tutorial> {

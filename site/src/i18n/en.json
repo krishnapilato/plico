@@ -12,7 +12,8 @@
 		"report": "Report a bug",
 		"next": "Next: {step}",
 		"step": "Step {at} of 4",
-		"demo": "Download the demo"
+		"demo": "Download the demo",
+		"look": "Light look"
 	},
 	"table": {
 		"author": "Designed on paper by",
@@ -62,10 +63,20 @@
 		"everything": "Save everything",
 		"note": "Everything: the PDF, the originals, an index and a checksum for each."
 	},
-	"open": {
-		"go": "take it with you",
-		"title": "Now with your own pages.",
-		"body": "The app works the same way on your phone, with no connection at all. And it makes you five promises.",
+	"film": {
+		"go": "see it on the phone",
+		"title": "See it on the phone.",
+		"body": "Thirty seconds of the real app, recorded as it runs on an emulator. Touch a line to jump there.",
+		"steps": ["Pick pages, gather them", "Make the paper clean", "Mark what matters", "Try to go online: refused"],
+		"again": "Start again",
+		"pause": "Pause",
+		"alt": "A film of Plico: three pages become a document, a page is cleaned and highlighted, and Android refuses to let the app go online.",
+		"phone": "Drawn after a Pixel 11 Pro XL."
+	},
+	"promises": {
+		"go": "read the five promises",
+		"title": "Five promises.",
+		"body": "Not slogans: each one can be checked.",
 		"facts": [
 			["Your originals are safe.", "Cropped, turned or brightened, the photo you took is still there."],
 			["It cannot go online.", "It has no internet permission: no account, no cloud, nothing measured."],
@@ -75,7 +86,11 @@
 				"A name you cover is removed from every copy you share or save; only your original keeps it."
 			],
 			["Nothing is locked in.", "What you hand over is an ordinary PDF, which opens anywhere."]
-		],
+		]
+	},
+	"open": {
+		"title": "Now with your own pages.",
+		"body": "The app works the same way on your phone, with no connection at all.",
 		"privacy": "How privacy works",
 		"try": "Try it on your phone",
 		"demo": "For Android 16 or later, on 64-bit phones and tablets. The demo opens with these sheets already on its table. It comes from GitHub, so Android will warn you that it is not from a store.",
@@ -126,17 +141,43 @@
 		"failed": "A photo did not load. Check the connection, then write the PDF again."
 	},
 	"privacy": {
-		"title": "How privacy works",
+		"title": "Your pages stay on your phone.",
 		"head": "Privacy, Plico",
-		"description": "What this page does with data, and how privacy works in Plico, the Android app that cannot go online.",
-		"updated": "Last updated on 14 December 2026.",
-		"here": "On this page",
-		"here_body": "No cookies, no accounts, nothing measured, nothing kept in your browser. Fonts, pictures and code come from this site. The sheets are samples; the PDF and the folder are written by your browser and stay on your device. The company that hosts the site sees the ordinary data of a web request, such as your address.",
-		"app": "In the app",
-		"app_body": "It asks for the camera and nothing else. It has no internet permission, so it cannot send anything. Photographs and documents stay in the app’s private space, out of Google’s cloud backup, until you share or delete them.",
-		"app_more": "Nothing is collected, so there is nothing to request or delete from me: what you delete in the app, or uninstalling the app, removes it from your phone. What you share goes where you send it.",
-		"ask": "Who to ask",
-		"ask_body": "Khova Krishna Pilato, who makes Plico. Write with the link at the bottom of this page, or on",
+		"description": "Why pages kept in Plico cannot leave the phone by themselves: the proof, from the code of the app and from Android.",
+		"lead": "Plico has no way to send them. They leave only when you share or save a copy yourself. Here is the proof, from the app and from its code.",
+		"proofs": "The proof",
+		"earlier": "Previous proof",
+		"later": "Next proof",
+		"source": "Read the file",
+		"shot": "Plico tries to open its own web page, and Android answers: Permission denied (missing INTERNET permission?)",
+		"cards": [
+			[
+				"It tries, and Android refuses",
+				"Settings, Privacy, Try it now. Any app without the internet permission gets this answer."
+			],
+			["No internet permission", "Taken out of the finished app, even if a library asks for it."],
+			["Only the camera", "The one permission it asks you for: to lock the exposure and keep the flash off."],
+			["Every build is checked", "One permission more, and the app is not published."],
+			["Not even in a backup", "Everything the app keeps is left out of Google’s cloud backup."],
+			["A second lock", "If the network ever slipped in, no server would be trusted."],
+			[
+				"A folder only Plico can open",
+				"Your photographs are in the app’s private space. Android keeps the other apps out."
+			]
+		],
+		"brief": [
+			[
+				"In the app",
+				"No account, no statistics, nothing collected: there is nothing to ask me for or to have deleted. Delete a page, or uninstall the app, and it is gone from the phone. If you set up a new phone by cable or Wi-Fi, Android can move your pages there directly."
+			],
+			["When you share", "The copy you hand over goes where you send it. From then on, that app’s rules apply."],
+			[
+				"On this page",
+				"No cookies, nothing measured. The sheets are samples and the PDF is written by your browser. Only if you choose the light look, your browser remembers it. The company that hosts the site sees the ordinary data of a web request, such as your address."
+			]
+		],
+		"updated": "Last updated on 23 December 2026.",
+		"ask": "Questions? Write to Khova Krishna Pilato, who makes Plico, with the link below or on",
 		"home": "Back to the table"
 	}
 }

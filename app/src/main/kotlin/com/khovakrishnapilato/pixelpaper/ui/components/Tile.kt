@@ -92,7 +92,7 @@ fun Tile(
                 scaleY = scale
             }
             // A picked tile sinks into the table: its shadow shortens with it.
-            .paperShadow(TileShape, lift = if (order > 0) 1.dp else 3.dp)
+            .paperShadow(TileShape, lift = if (order > 0) 1.dp else 3.dp, strength = paperStrength())
             .clip(TileShape)
             .clickable(touch, ripple()) {
                 if (selecting) {
@@ -113,7 +113,7 @@ fun Tile(
     ) {
         val content = if (shared) Modifier.sharedItem(item.id) else Modifier
         if (item.kind == ItemKind.PHOTO) {
-            Cover(item.cover, item.recipe, content.fillMaxSize().paperLight(TILE_CORNER))
+            Cover(item.cover, item.recipe, content.fillMaxSize().paperLight(TILE_CORNER, paperStrength()))
         } else {
             Gathering(item, content)
         }
@@ -167,9 +167,9 @@ private fun Gathering(item: TableItem, modifier: Modifier = Modifier) {
                 recipe = item.recipe,
                 modifier = Modifier
                     .fillMaxSize()
-                    .paperShadow(SheetShape, lift = 2.dp)
+                    .paperShadow(SheetShape, lift = 2.dp, strength = paperStrength())
                     .clip(SheetShape)
-                    .paperLight(SHEET_CORNER),
+                    .paperLight(SHEET_CORNER, paperStrength()),
             )
         }
         Column(

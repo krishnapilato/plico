@@ -43,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -79,6 +80,7 @@ import com.khovakrishnapilato.pixelpaper.ui.components.ActionIcon
 import com.khovakrishnapilato.pixelpaper.ui.components.Cover
 import com.khovakrishnapilato.pixelpaper.ui.components.EmptyState
 import com.khovakrishnapilato.pixelpaper.ui.components.RollingNumber
+import com.khovakrishnapilato.pixelpaper.ui.theme.PixelPaperTheme
 
 @Composable
 fun CameraScreen(model: CameraViewModel, onGo: (Place) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -95,15 +97,18 @@ fun CameraScreen(model: CameraViewModel, onGo: (Place) -> Unit, onBack: () -> Un
         allowed = granted()
         onPauseOrDispose { }
     }
-    Box(modifier.fillMaxSize().background(Color.Black)) {
-        if (allowed) {
-            Finder(model, onGo, onBack)
-        } else {
-            PermissionRequest(
-                refused = refused,
-                onAsk = { ask.launch(Manifest.permission.CAMERA) },
-                onBack = onBack,
-            )
+    // Dark by day too: around the picture nothing may shine.
+    PixelPaperTheme(dark = true) {
+        Surface(modifier.fillMaxSize(), color = Color.Black, contentColor = MaterialTheme.colorScheme.onSurface) {
+            if (allowed) {
+                Finder(model, onGo, onBack)
+            } else {
+                PermissionRequest(
+                    refused = refused,
+                    onAsk = { ask.launch(Manifest.permission.CAMERA) },
+                    onBack = onBack,
+                )
+            }
         }
     }
 }

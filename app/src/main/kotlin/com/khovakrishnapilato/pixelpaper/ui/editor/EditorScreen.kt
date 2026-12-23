@@ -57,6 +57,7 @@ import com.khovakrishnapilato.pixelpaper.data.edit.MarkTool
 import com.khovakrishnapilato.pixelpaper.ui.components.ActionIcon
 import com.khovakrishnapilato.pixelpaper.ui.components.ConfirmDialog
 import com.khovakrishnapilato.pixelpaper.ui.components.InlineName
+import com.khovakrishnapilato.pixelpaper.ui.components.deskColor
 import kotlin.math.roundToInt
 
 @Composable
@@ -70,7 +71,7 @@ fun EditorScreen(model: EditorViewModel, onBack: () -> Unit, modifier: Modifier 
     Column(
         modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .background(deskColor())
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         EditorTop(model, close, onBack)

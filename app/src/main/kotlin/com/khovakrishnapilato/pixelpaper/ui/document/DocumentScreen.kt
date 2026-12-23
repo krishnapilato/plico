@@ -77,6 +77,7 @@ import com.khovakrishnapilato.pixelpaper.ui.components.LocalOpenedItem
 import com.khovakrishnapilato.pixelpaper.ui.components.OpenedItem
 import com.khovakrishnapilato.pixelpaper.ui.components.paperLight
 import com.khovakrishnapilato.pixelpaper.ui.components.paperShadow
+import com.khovakrishnapilato.pixelpaper.ui.components.paperStrength
 import com.khovakrishnapilato.pixelpaper.ui.formatBytes
 
 @Composable
@@ -270,10 +271,10 @@ private fun PdfReader(item: ItemEntity, padding: PaddingValues) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(ratio)
-                    .paperShadow(PdfShape, lift = 4.dp)
+                    .paperShadow(PdfShape, lift = 4.dp, strength = paperStrength())
                     .clip(PdfShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .paperLight(PDF_CORNER, strength = 0.6f),
+                    .paperLight(PDF_CORNER, strength = 0.6f * paperStrength()),
             )
         }
     }
@@ -322,7 +323,7 @@ private fun Pages(
                         scaleY = scale
                     }
                     // Lifted while it is carried: the shadow grows under it.
-                    .paperShadow(PageShape, lift = if (moving) 12.dp else 3.dp)
+                    .paperShadow(PageShape, lift = if (moving) 12.dp else 3.dp, strength = paperStrength())
                     .clip(PageShape)
                     .clickable { onOpen(id) },
             )
@@ -334,7 +335,7 @@ private fun Pages(
 private fun PageCard(page: PageEntity, number: Int, modifier: Modifier = Modifier) {
     val label = stringResource(R.string.document_page, number)
     Box(modifier.aspectRatio(A4)) {
-        Cover(page.path, page.recipe, Modifier.fillMaxSize().paperLight(PAGE_CORNER))
+        Cover(page.path, page.recipe, Modifier.fillMaxSize().paperLight(PAGE_CORNER, paperStrength()))
         Text(
             text = number.toString(),
             style = MaterialTheme.typography.labelLarge,

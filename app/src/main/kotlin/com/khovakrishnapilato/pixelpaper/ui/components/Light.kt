@@ -1,5 +1,8 @@
 package com.khovakrishnapilato.pixelpaper.ui.components
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.dropShadow
@@ -14,6 +17,7 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import com.khovakrishnapilato.pixelpaper.ui.theme.LocalDark
 
 /**
  * Light from above on a print: a faint sheen at the top, a little shade at the foot and a hairline catching the edge.
@@ -55,6 +59,20 @@ fun Modifier.paperShadow(shape: Shape, lift: Dp = 3.dp, strength: Float = 1f): M
     ),
 )
 
+/** Shadows made to be seen on black are heavy on a light table: how much of them is left there. */
+@Composable
+@ReadOnlyComposable
+fun paperStrength(): Float = if (LocalDark.current) 1f else DAY_STRENGTH
+
+/** What a single sheet lies on, in the viewer and in the editor: never the white of the sheet itself. */
+@Composable
+@ReadOnlyComposable
+fun deskColor(): Color {
+    val scheme = MaterialTheme.colorScheme
+    return if (LocalDark.current) scheme.surfaceContainerLowest else scheme.surfaceContainerHigh
+}
+
+private const val DAY_STRENGTH = 0.4f
 private const val SHEEN = 0.10f
 private const val SHEEN_END = 0.4f
 private const val SHADE = 0.22f

@@ -56,6 +56,7 @@ import com.khovakrishnapilato.pixelpaper.ui.Place
 import com.khovakrishnapilato.pixelpaper.ui.components.ActionIcon
 import com.khovakrishnapilato.pixelpaper.ui.components.rowColors
 import com.khovakrishnapilato.pixelpaper.ui.formatBytes
+import com.khovakrishnapilato.pixelpaper.ui.theme.LocalDark
 import com.khovakrishnapilato.pixelpaper.ui.theme.Tone
 import com.khovakrishnapilato.pixelpaper.ui.theme.Tones
 
@@ -125,9 +126,18 @@ private fun LibraryGroup(model: SettingsViewModel, onGo: (Place) -> Unit) {
 private fun LookGroup(model: SettingsViewModel, onGo: (Place) -> Unit) {
     val preference by model.preference.collectAsStateWithLifecycle()
     Group(stringResource(R.string.settings_look)) {
-        ToggleRow(
+        Row(
             place = 0,
-            count = 3,
+            count = LOOK_ROWS,
+            icon = R.drawable.ic_palette,
+            tone = Tones.Ochre,
+            title = stringResource(R.string.settings_theme),
+            body = stringResource(preference.theme.label),
+            onClick = { onGo(Place.Theme) },
+        )
+        ToggleRow(
+            place = 1,
+            count = LOOK_ROWS,
             icon = R.drawable.ic_grid,
             tone = Tones.Blue,
             title = stringResource(R.string.settings_compact),
@@ -136,8 +146,8 @@ private fun LookGroup(model: SettingsViewModel, onGo: (Place) -> Unit) {
             onChange = model::setCompactGrid,
         )
         ToggleRow(
-            place = 1,
-            count = 3,
+            place = 2,
+            count = LOOK_ROWS,
             icon = R.drawable.ic_camera,
             tone = Tones.Teal,
             title = stringResource(R.string.settings_camera_grid),
@@ -146,8 +156,8 @@ private fun LookGroup(model: SettingsViewModel, onGo: (Place) -> Unit) {
             onChange = model::setCameraGrid,
         )
         Row(
-            place = 2,
-            count = 3,
+            place = LOOK_ROWS - 1,
+            count = LOOK_ROWS,
             icon = R.drawable.ic_translate,
             tone = Tones.Violet,
             title = stringResource(R.string.settings_language),
@@ -281,16 +291,17 @@ private fun Tick(checked: Boolean) {
 /** The icon of a row as Android 17 settings draw it: in a round place of its own colour. */
 @Composable
 private fun RowIcon(@DrawableRes icon: Int, tone: Tone) {
+    val dark = LocalDark.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(40.dp)
-            .background(tone.container, CircleShape),
+            .background(if (dark) tone.container else tone.dayContainer, CircleShape),
     ) {
         Icon(
             painterResource(icon),
             contentDescription = null,
-            tint = tone.color,
+            tint = if (dark) tone.color else tone.dayColor,
             modifier = Modifier.size(22.dp),
         )
     }
@@ -327,4 +338,5 @@ private val SOCIALS = listOf(
     Social(R.drawable.logo, R.string.social_site, 22.dp, SITE),
 )
 
+private const val LOOK_ROWS = 4
 private const val ABOUT_ROWS = 4

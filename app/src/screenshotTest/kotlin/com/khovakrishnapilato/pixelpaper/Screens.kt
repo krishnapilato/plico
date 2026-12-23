@@ -36,7 +36,7 @@ import com.khovakrishnapilato.pixelpaper.ui.theme.PixelPaperTheme
  */
 
 @Composable
-private fun Stage(content: @Composable () -> Unit) = PixelPaperTheme {
+private fun Stage(dark: Boolean = true, content: @Composable () -> Unit) = PixelPaperTheme(dark) {
     Box(Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp)) { content() }
 }
 
@@ -70,6 +70,16 @@ private fun Tiles() = Stage {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Tile(item(1, ItemKind.PHOTO), selection, onOpen = {}, modifier = Modifier.size(160.dp))
         Tile(item(2, ItemKind.ALBUM, pages = 4), selection, onOpen = {}, modifier = Modifier.size(160.dp))
+    }
+}
+
+@PreviewTest
+@Preview
+@Composable
+private fun TilesByDay() = Stage(dark = false) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Tile(item(1, ItemKind.PHOTO), Selection(), onOpen = {}, modifier = Modifier.size(160.dp))
+        Tile(item(2, ItemKind.ALBUM, pages = 4), Selection(listOf(2L)), onOpen = {}, modifier = Modifier.size(160.dp))
     }
 }
 

@@ -114,7 +114,7 @@ class TableViewModel(private val container: AppContainer, private val saved: Sav
     fun createPdf(onCreated: (Long) -> Unit) {
         val ids = selection.ids
         container.work.start(
-            label = R.string.work_creating,
+            label = R.string.work_gathering,
             onDone = { id: Long? ->
                 if (id == null) {
                     messages.post(R.string.error_sealed)

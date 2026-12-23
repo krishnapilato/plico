@@ -13,9 +13,13 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
+/** Dark until one chooses, whatever the phone does. */
+enum class ThemeChoice { DARK, LIGHT, SYSTEM }
+
 /** The few choices remembered between launches. */
 data class Preference(
     val tutorialSeen: Boolean = false,
+    val theme: ThemeChoice = ThemeChoice.DARK,
     val compactGrid: Boolean = false,
     val sort: TableSort = TableSort.NEWEST,
     val cameraGrid: Boolean = true,
@@ -29,6 +33,7 @@ class Settings(private val store: DataStore<Preferences>) {
         .map { stored ->
             Preference(
                 tutorialSeen = stored[TUTORIAL] ?: false,
+                theme = ThemeChoice.entries.find { it.name == stored[THEME] } ?: ThemeChoice.DARK,
                 compactGrid = stored[COMPACT] ?: false,
                 sort = TableSort.entries.find { it.name == stored[SORT] } ?: TableSort.NEWEST,
                 cameraGrid = stored[CAMERA_GRID] ?: true,
@@ -39,6 +44,8 @@ class Settings(private val store: DataStore<Preferences>) {
         .distinctUntilChanged()
 
     suspend fun setTutorialSeen() = set(TUTORIAL, true)
+
+    suspend fun setTheme(value: ThemeChoice) = set(THEME, value.name)
 
     suspend fun setCompactGrid(value: Boolean) = set(COMPACT, value)
 
@@ -59,6 +66,7 @@ class Settings(private val store: DataStore<Preferences>) {
 
     private companion object {
         val TUTORIAL = booleanPreferencesKey("tutorial_seen")
+        val THEME = stringPreferencesKey("theme")
         val COMPACT = booleanPreferencesKey("compact_grid")
         val SORT = stringPreferencesKey("sort")
         val CAMERA_GRID = booleanPreferencesKey("camera_grid")

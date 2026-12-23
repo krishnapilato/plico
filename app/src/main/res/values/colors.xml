@@ -3,4 +3,7 @@
     <!-- White behind the sheets of the icon, as Google's own icons are. -->
     <color name="icon_background">#FFFFFF</color>
     <color name="surface">#111318</color>
+    <color name="surface_day">#F3F3FA</color>
+    <color name="surface_system">@color/surface_day</color>
+    <bool name="light_bars">true</bool>
 </resources>

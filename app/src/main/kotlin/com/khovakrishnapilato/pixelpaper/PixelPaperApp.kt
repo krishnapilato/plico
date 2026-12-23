@@ -76,7 +76,7 @@ class AppContainer(app: Application) {
         },
     )
 
-    /** False until the first screen has what it shows: until then the splash stays. */
+    /** False until the first screen has what it shows: until then nothing is drawn. */
     val ready = MutableStateFlow(false)
     val work = Work(scope)
     val importer = Importer(app.contentResolver, library, files, io)

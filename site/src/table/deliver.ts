@@ -75,16 +75,23 @@ function bundle(pdf: Bytes, shots: readonly Shot[]): Bytes {
 
 const size = (bytes: number): string => (bytes < 1e6 ? `${number(bytes / 1e3, 0)} kB` : `${number(bytes / 1e6, 1)} MB`);
 
-function result(pdf: Bytes, shots: readonly Shot[], took: number): string {
+/** What was said last, to say it again in another language. */
+let told: (() => string) | undefined;
+export function retell(): void {
+	if (told) part('#result').textContent = told();
+}
+
+function result(pdf: Bytes, shots: readonly Shot[], took: number): () => string {
 	const redone = shots.filter(({ index }) => toned(recipe(index))).length;
 	const same = shots.length - redone;
-	return [
-		t('made', { count: shots.length, size: size(pdf.length), time: number(took, took < 10 ? 1 : 0) }),
-		same > 0 ? t('same', { count: same }) : '',
-		redone > 0 ? t('redone', { count: redone }) : ''
-	]
-		.filter((sentence) => sentence !== '')
-		.join(' ');
+	return () =>
+		[
+			t('made', { count: shots.length, size: size(pdf.length), time: number(took, took < 10 ? 1 : 0) }),
+			same > 0 ? t('same', { count: same }) : '',
+			redone > 0 ? t('redone', { count: redone }) : ''
+		]
+			.filter((sentence) => sentence !== '')
+			.join(' ');
 }
 
 interface Made {
@@ -139,7 +146,8 @@ async function write(button: HTMLButtonElement): Promise<void> {
 			})
 		]);
 		sealed = true;
-		shown.textContent = result(pdf, shots, took);
+		told = result(pdf, shots, took);
+		retell();
 		made.hidden = false;
 		// Now the thing to do is to keep it.
 		button.classList.add('tonal');
@@ -166,7 +174,8 @@ export function offer(): void {
 	const button = find('#write', HTMLButtonElement);
 	button.addEventListener('click', () => {
 		write(button).catch(() => {
-			part('#result').textContent = t('failed');
+			told = (): string => t('failed');
+			retell();
 		});
 	});
 	part('#save-pdf').addEventListener('click', () => {

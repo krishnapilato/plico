@@ -58,8 +58,18 @@ internal fun CameraMenu(
     val scheme = MaterialTheme.colorScheme
     val touch = remember { MutableInteractionSource() }
     val held by touch.collectIsPressedAsState()
-    // The blades close by one while it is held: a shutter about to go, and a hint that holding does something.
-    val blades by animateFloatAsState(if (held || open) BLADE else 0f, motion.defaultSpatialSpec(), label = "blades")
+    // It gives under the finger: a hint that holding does something.
+    val pressed by animateFloatAsState(
+        if (held ||
+            open
+        ) {
+            PRESSED
+        } else {
+            1f
+        },
+        motion.defaultSpatialSpec(),
+        label = "pressed",
+    )
     val pdfs = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), onPdfs)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Jumping(visible && open, R.drawable.ic_pdf, R.string.table_import_pdf, fromBelow = 2) {
@@ -101,8 +111,8 @@ internal fun CameraMenu(
                     stringResource(R.string.table_camera),
                     tint = scheme.onPrimary,
                     modifier = Modifier.size(FloatingActionButtonDefaults.MediumIconSize).graphicsLayer {
-                        rotationZ =
-                            blades
+                        scaleX = pressed
+                        scaleY = pressed
                     },
                 )
             }
@@ -141,6 +151,5 @@ private fun Jumping(
 
 private val CAMERA_SIZE = 80.dp
 
-/** A sixth of a turn: the six blades look the same again. */
-private const val BLADE = 60f
+private const val PRESSED = 0.86f
 private const val SMALL = 0.4f

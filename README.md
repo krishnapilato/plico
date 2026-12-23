@@ -7,17 +7,8 @@ internet permission.
 [![Checks](https://img.shields.io/github/actions/workflow/status/krishnapilato/plico/android.yml?branch=main&label=Checks&logo=githubactions&style=flat-square&labelColor=1a1b20&logoColor=adc6ff)](https://github.com/krishnapilato/plico/actions)
 ![Android](https://img.shields.io/badge/Android-16%2B-2b4678?style=flat-square&labelColor=1a1b20&logo=android&logoColor=adc6ff)
 
-<p>
-  <img src="docs/screenshots/table.webp" width="190" alt="The table, with photographs and documents together">
-  <img src="docs/screenshots/gather.webp" width="190" alt="Picking sheets in order">
-  <img src="docs/screenshots/crop.webp" width="190" alt="Cropping a page">
-  <img src="docs/screenshots/paper.webp" width="190" alt="A page made clean and white">
-</p>
-<p>
-  <img src="docs/screenshots/draw.webp" width="190" alt="Pen, highlighter and arrows">
-  <img src="docs/screenshots/document.webp" width="190" alt="The pages of a document">
-  <img src="docs/screenshots/storage.webp" width="190" alt="Free up space">
-  <img src="docs/screenshots/settings.webp" width="190" alt="Settings">
+<p align="center">
+  <img src="docs/plico.webp" width="360" alt="Thirty seconds of Plico: three photographs become one document, a page is made clean and highlighted, and Android refuses to let the app go online">
 </p>
 
 **[Try it on the web](https://krishnapilato.github.io/plico/)** ·

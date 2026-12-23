@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.khovakrishnapilato.pixelpaper.AppContainer
 import com.khovakrishnapilato.pixelpaper.data.Preference
 import com.khovakrishnapilato.pixelpaper.data.StorageReport
+import com.khovakrishnapilato.pixelpaper.data.ThemeChoice
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -20,6 +21,10 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel(contain
     val report: StateFlow<StorageReport> = container.library.totals()
         .map { StorageReport.of(it, files.size(files.thumbnails), files.free()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MILLIS), StorageReport())
+
+    fun setTheme(value: ThemeChoice) {
+        viewModelScope.launch { container.settings.setTheme(value) }
+    }
 
     fun setCompactGrid(value: Boolean) {
         viewModelScope.launch { container.settings.setCompactGrid(value) }

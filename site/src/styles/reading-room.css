@@ -1,6 +1,8 @@
 /* The reading room: finely layered controls. */
-html {
-	scroll-behavior: smooth;
+
+/* Reached by a link: it is only where the keyboard goes on from. */
+section:focus-visible {
+	outline: none;
 }
 
 .words {
@@ -12,8 +14,8 @@ html {
 }
 
 .tools {
-	border: 1px solid rgb(173 198 255 / 12%);
-	background: linear-gradient(145deg, rgb(43 47 57 / 94%), rgb(25 28 35 / 96%));
+	border: 1px solid var(--line);
+	background: rgb(from var(--surface-container) r g b / 94%);
 	box-shadow:
 		0 20px 60px rgb(0 0 0 / 16%),
 		inset 0 1px rgb(255 255 255 / 4%);
@@ -60,13 +62,20 @@ html {
 	cursor: default;
 }
 
+/* Always within reach, on every scene. */
 .languages {
-	position: absolute;
-	top: 5svh;
-	left: var(--gutter);
-	z-index: 2;
+	position: fixed;
+	top: 22px;
+	left: calc(var(--gutter) - 18px);
+	z-index: 4;
 	display: flex;
 	gap: 20px;
+	align-items: center;
+	padding: 12px 18px;
+	background: rgb(from var(--surface) r g b / 72%);
+	border: 1px solid var(--line);
+	border-radius: 24px;
+	backdrop-filter: blur(18px) saturate(140%);
 }
 
 /* A target a thumb can find, the same size to the eye. */
@@ -87,12 +96,79 @@ html {
 	color: var(--primary);
 }
 
+/* The look: a switch as small as the languages beside it, with room for a thumb. */
+.languages button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	margin: -12px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: var(--on-surface-variant);
+	background: none;
+	cursor: pointer;
+}
+
+.languages svg {
+	width: 20px;
+	fill: currentcolor;
+	transition: rotate 0.7s var(--spring);
+}
+
+.languages button:hover {
+	color: var(--on-surface);
+}
+
+[data-look='light'] .languages svg {
+	rotate: 90deg;
+}
+
+/* The page dissolves by itself: only the circle moves. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+}
+
+/* Colours change under the circle at once, not each at its own pace. Only the sun turns. */
+:root[data-turn='look'] body :not(.languages svg) {
+	transition-duration: 0s;
+}
+
+/* Another language: only the words in sight change, one text rising out as the other rises in. The table stays. */
+:root[data-turn='language'] :is(.is-current .words, .is-current .window, .paper) {
+	view-transition-name: words;
+}
+
+::view-transition-old(words) {
+	animation: words-leave 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(words) {
+	animation: words-arrive 560ms 270ms cubic-bezier(0.1, 0.8, 0.2, 1) both;
+}
+
+@keyframes words-leave {
+	to {
+		opacity: 0;
+		transform: translateY(-22px);
+	}
+}
+
+@keyframes words-arrive {
+	from {
+		opacity: 0;
+		transform: translateY(26px);
+	}
+}
+
 .leaf {
 	display: flex;
 	gap: 8px;
 	align-items: center;
 	padding-bottom: 14px;
-	border-bottom: 1px solid rgb(173 198 255 / 12%);
+	border-bottom: 1px solid var(--line);
 }
 
 .leaf .page-name {
@@ -109,21 +185,21 @@ html {
 }
 
 .order li {
-	border: 1px solid rgb(173 198 255 / 8%);
+	border: 1px solid var(--line);
 }
 
 dl div {
 	padding: 7px 0;
-	border-bottom: 1px solid rgb(173 198 255 / 8%);
+	border-bottom: 1px solid var(--line);
 }
 
 .banner {
-	border-top: 1px solid rgb(173 198 255 / 9%);
+	border-top: 1px solid var(--line);
 }
 
 @media (hover: hover) {
 	.order li:hover {
-		border-color: rgb(173 198 255 / 24%);
+		border-color: var(--line);
 	}
 }
 
@@ -147,25 +223,20 @@ dl div {
 @media (width < 860px) {
 	.words,
 	.words.wide {
-		border: 1px solid rgb(173 198 255 / 10%);
+		border: 1px solid var(--line);
 		border-bottom: 0;
 		box-shadow: 0 -12px 50px rgb(0 0 0 / 12%);
-		background: linear-gradient(160deg, #20232b, #15181f 80%);
+		background: var(--surface-low);
 	}
 
 	.tools {
-		background: linear-gradient(145deg, #292d37, #1d2028);
+		background: var(--surface-container);
 	}
 
-	/* Between the sheets and the words. */
 	.languages {
-		top: 51svh;
-		right: 22px;
+		top: 10px;
+		right: 14px;
 		left: auto;
-	}
-
-	body:has(.paper) .languages {
-		top: 36px;
 	}
 
 	.banner strong {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Plico</string>
 
     <string name="action_back">Back</string>
@@ -37,7 +37,7 @@
     <string name="table_empty_body">Photograph a page or bring in what you already have. Photos and documents lie here together.</string>
     <string name="table_nothing_title">Nothing found</string>
     <string name="table_nothing_body">Try another name, or show everything again.</string>
-    <string name="table_create_pdf">Create PDF</string>
+    <string name="table_create_document">Create document</string>
     <string name="untitled">Untitled</string>
     <string name="photo_description">Photo, %1$s</string>
     <string name="document_description">Document %1$s, %2$s</string>
@@ -71,12 +71,22 @@
         <item quantity="other">%1$d files could not be read</item>
     </plurals>
 
+    <!-- Photos become a document: no PDF is written yet, and the words must not say so. -->
+    <string name="work_gathering">Gathering your pages</string>
     <string name="work_creating">Creating your PDF</string>
     <string name="work_importing">Importing</string>
     <string name="work_preparing">Preparing the copy</string>
     <string name="work_saving">Saving</string>
     <string name="work_count">%1$d of %2$d</string>
     <string name="work_page">Page %1$d of %2$d</string>
+    <string-array name="work_gathering_hints">
+        <item>Picking up the first pages.</item>
+        <item>Keeping them in your order.</item>
+        <item>Leaving your originals as they are.</item>
+        <item>Not copying a single file.</item>
+        <item>Tying the band around them.</item>
+    </string-array>
+    <string name="work_gathering_hint">Putting your pages together, in your order.</string>
     <string-array name="work_creating_hints">
         <item>Picking up the first sheets.</item>
         <item>Squaring up the corners.</item>
@@ -143,6 +153,11 @@
     <string name="settings_about">About</string>
     <string name="settings_trash_body">%1$s, kept for 30 days</string>
     <string name="settings_storage_body">%1$s used, %2$s of it cache</string>
+    <string name="settings_theme">Theme</string>
+    <!-- "Light" is a word of the editor too: there it is what falls on the page, and other languages tell them apart. -->
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light" tools:ignore="DuplicateStrings">Light</string>
+    <string name="theme_system">Like the phone</string>
     <string name="settings_compact">Compact grid</string>
     <string name="settings_compact_body">Smaller tiles, more on screen</string>
     <string name="settings_camera_grid">Camera grid</string>
@@ -198,7 +213,7 @@
     <string name="tutorial_2_title">A camera for reading rooms</string>
     <string name="tutorial_2_body">Lock exposure and white balance once, and they hold from page to page. The flash never fires. Hold the camera button to bring in photos and PDFs you already have.</string>
     <string name="tutorial_3_title">Hold, then drag</string>
-    <string name="tutorial_3_body">Hold a photo and drag across the others in the order you want. Tap Create PDF and they become a document, without copying a single file.</string>
+    <string name="tutorial_3_body">Hold a photo and drag across the others in the order you want. Tap Create document and they stay together, without copying a single file.</string>
     <string name="tutorial_4_title">Originals stay as shot</string>
     <string name="tutorial_4_body">Turning a page or changing its light is a recipe, not a new file. The photograph underneath is never written over.</string>
     <string name="tutorial_5_title">Yours, and only yours</string>

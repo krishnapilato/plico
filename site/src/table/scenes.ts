@@ -2,7 +2,7 @@
 import { calm, pan, part, say, wait } from './dom.ts';
 import { aside, fits, folio, pile, slots, table, type Area, type Pose, type Scene } from './layout.ts';
 import { drawChosen, drawOrder, drawPage } from './panels.ts';
-import { CALM, QUICK, type Sheet } from './sheet.ts';
+import { CALM, HAND, QUICK, type Feel, type Sheet } from './sheet.ts';
 import { play } from './sound.ts';
 import { readyMade, recipe, stage, state } from './state.ts';
 import { t } from './words.ts';
@@ -68,7 +68,7 @@ function showTable(): void {
 const pileSize = (area: Area): number => fits(area, 0.74);
 
 interface Settling {
-	feel?: typeof CALM;
+	feel?: Feel;
 	stagger?: number;
 	landed?: () => void;
 }
@@ -174,35 +174,44 @@ const roll = (): number[] => [
 	...stage.sheets.map(({ index }) => index).filter((index) => !state.chosen.includes(index))
 ];
 
-export function showCamera(settling = false): void {
+/** The phone is held over the table: the page to photograph lies in the middle, the one already taken is carried off. */
+export function showCamera(): void {
 	const { area, view, sheets } = stage;
 	stage.bind(false);
 	const film = roll();
 	const size = fits(area, 0.8);
 	const poses = loose(area);
-	const corner = { x: area.x - area.w / 2 + size * 0.2, y: area.y - area.h / 2 + size * 0.16, size: size * 0.24 };
+	const at = state.shots % sheets.length;
 	for (const sheet of sheets) {
 		const { index } = sheet;
-		const age = ((state.shots % sheets.length) - film.indexOf(index) + sheets.length) % sheets.length;
 		const pose = poses[index];
-		if (age === 0) sheet.go({ x: area.x, y: area.y, z: 0.02, turn: 0.006, size, bow: 0.03, curl: 0.05, ...BRIGHT });
-		else if (age <= Math.min(state.shots, 4)) {
-			const turn = Math.sin(index * 9) * 0.12;
-			sheet.go(
-				{
-					...corner,
-					y: corner.y - (settling ? size * 0.012 : 0),
-					z: 0.4 + 0.03 * (5 - age),
-					turn: turn + (settling ? 0.025 : 0),
-					bow: 0.01,
-					curl: 0.01,
-					...BRIGHT
-				},
-				settling ? QUICK : CALM
-			);
-		} else if (pose) sheet.go({ ...aside(pose, view, index), ...BRIGHT });
+		if (film.indexOf(index) === at) lay(sheet, area, size);
+		else if (film.indexOf(index) === at - 1)
+			sheet.go({ x: area.x - area.w * 1.5, y: area.y + size * 0.35, z: 0.9, turn: 0.5, curl: 0.16 }, CALM);
+		else if (pose) sheet.go({ ...aside(pose, view, index), ...BRIGHT });
 	}
 	part('#folio').textContent = folio(state.shots);
+}
+
+/** A hand lets the page go just above the table: it glides on the air under it, and settles a little askew. */
+function lay(sheet: Sheet, area: Area, size: number): void {
+	const { index, springs } = sheet;
+	if (!calm.matches && state.shots > 0) {
+		const from = { x: area.x + area.w * 1.3, y: area.y + size * 0.3, z: 1.3, turn: -0.42, size, dim: 1 };
+		for (const [key, value] of Object.entries(from) as [keyof typeof from, number][])
+			Object.assign(springs[key], { at: value, speed: 0 });
+	}
+	const pose = { x: area.x, y: area.y, z: 0.02, turn: Math.sin(index * 5 + 1) * 0.03, size, bow: 0.03, curl: 0.05 };
+	sheet.go({ ...pose, ...BRIGHT }, CALM, calm.matches || state.shots === 0 ? 0 : 0.12, () => {
+		if (state.scene === 'camera' && state.shots > 0) play('land');
+	});
+}
+
+/** Nothing of paper beside the phone and the promises: the table is theirs. */
+function clear(area: Area): void {
+	gathering++;
+	stage.bind(false);
+	for (const [i, pose] of loose(area).entries()) sheetOf(i)?.go({ ...aside(pose, stage.view, i), ...BRIGHT });
 }
 
 function showScene(scene: Scene): void {
@@ -223,6 +232,10 @@ function showScene(scene: Scene): void {
 		case 'deliver':
 			void showGather(area);
 			break;
+		case 'film':
+		case 'promises':
+			clear(area);
+			break;
 		case 'open':
 			void showClosed(area);
 			break;
@@ -230,7 +243,7 @@ function showScene(scene: Scene): void {
 }
 
 /** The scenes in the order of the page. */
-const ORDER: readonly Scene[] = ['table', 'camera', 'list', 'page', 'deliver', 'open'];
+const ORDER: readonly Scene[] = ['table', 'camera', 'list', 'page', 'deliver', 'film', 'promises', 'open'];
 let shown = 0;
 
 /** Scenes skipped, or one left almost at once: the sheets must already be there when the words arrive. */
@@ -251,25 +264,28 @@ export async function seal(wrote: (page: number) => void): Promise<void> {
 	if (!calm.matches) {
 		const { length: count } = state.chosen;
 		const size = pileSize(area);
+		// First the band slips off.
+		await wait(260);
+		if (!here()) return;
 		for (const [order, pose] of pile(area, count, size, 1).entries()) {
 			const at = count === 1 ? 0 : order / (count - 1) - 0.5;
 			sheetOf(state.chosen[order] ?? -1)?.go(
 				{ ...pose, x: area.x + at * size * 0.5, y: area.y - at * at * size * 0.3, z: pose.z + 0.3, turn: at * -0.42 },
-				QUICK
+				HAND
 			);
 		}
 		play('lift');
 		stage.wake();
-		await wait(420);
+		await wait(620);
 		if (!here()) return;
 		let page = 0;
 		const landed = (): void => {
 			play('land');
 			wrote(++page);
 		};
-		settle(area, 1, { feel: QUICK, stagger: 0.11, landed });
+		settle(area, 1, { feel: HAND, stagger: 0.12, landed });
 		stage.wake();
-		await wait(260 + count * 110);
+		await wait(560 + count * 120);
 		if (!here()) return;
 	}
 	bindPile(area);
@@ -311,6 +327,9 @@ export function show(next: Scene): void {
 	// On the list a finger carries a sheet; elsewhere it scrolls.
 	stage.canvas.style.touchAction = next === 'list' ? 'none' : 'pan-y';
 	stage.light(stage.area, false);
+	stage.live = next === 'camera';
+	// The mouse may still lie where a sheet was.
+	for (const sheet of stage.sheets) sheet.touch(false);
 	showScene(next);
 	if (fast) for (const sheet of stage.sheets) sheet.hurry();
 	if (next !== from) play('lift');

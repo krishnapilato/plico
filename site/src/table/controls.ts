@@ -7,6 +7,9 @@ import { play } from './sound.ts';
 import { nameOf, recipe, reorder, stage, state } from './state.ts';
 import { t } from './words.ts';
 
+/** How many photographs the corner of the viewfinder shows. */
+const KEPT = 4;
+
 function pick(i: number, on: boolean): void {
 	choose(i, on);
 	say(t(on ? 'picked' : 'back', { name: nameOf(i), page: state.chosen.length }));
@@ -49,11 +52,47 @@ function rotate(): void {
 	stage.wake();
 }
 
+/** The photograph shrinks from the whole viewfinder to the pile in its corner, and the oldest ones go under. */
+function keep(photo: HTMLCanvasElement, finder: HTMLElement): void {
+	const pile = part('.shots');
+	pile.append(photo);
+	while (pile.childElementCount > KEPT) pile.firstElementChild?.remove();
+	const turn = Math.sin(state.shots * 9) * 7;
+	photo.style.rotate = `${turn}deg`;
+	if (calm.matches) return;
+	const [from, to] = [finder.getBoundingClientRect(), pile.getBoundingClientRect()];
+	const x = from.left + from.width / 2 - to.left - to.width / 2;
+	const y = from.top + from.height / 2 - to.top - to.height / 2;
+	photo.animate(
+		[
+			{ translate: `${x}px ${y}px`, scale: from.width / to.width, rotate: '0deg', borderWidth: '0' },
+			{ translate: `${x}px ${y}px`, scale: (from.width / to.width) * 0.94, rotate: '0deg', offset: 0.2 },
+			{}
+		],
+		{ duration: 680, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' }
+	);
+}
+
+/** The lens looks for the new page, goes a little past, and finds it. */
+function focus(finder: HTMLElement): void {
+	const soft = (blur: number): Keyframe => ({ backdropFilter: `blur(${blur}px)` });
+	finder.animate(
+		[soft(0), { ...soft(5), offset: 0.35 }, { ...soft(0.4), offset: 0.7 }, { ...soft(1.6), offset: 0.82 }, soft(0)],
+		{
+			duration: 900,
+			delay: 260
+		}
+	);
+}
+
 function shoot(): void {
+	const finder = part('.finder');
+	keep(stage.photograph(finder.getBoundingClientRect()), finder);
 	if (!calm.matches) {
 		// The blades close and open again: it goes dark for a moment, and no light is made.
-		part('.finder').animate([{}, { backgroundColor: 'rgb(0 0 0 / 60%)', scale: 0.985, offset: 0.3 }, {}], 240);
-		document.querySelector('#shutter svg')?.animate([{ rotate: '0deg' }, { rotate: '60deg' }], {
+		finder.animate([{}, { backgroundColor: 'rgb(0 0 0 / 60%)', scale: 0.985, offset: 0.3 }, {}], 240);
+		focus(finder);
+		document.querySelector('#shutter svg')?.animate([{}, { scale: '0.8', offset: 0.3 }, {}], {
 			duration: 420,
 			easing: 'cubic-bezier(0.3, 1.5, 0.6, 1)'
 		});
@@ -63,20 +102,6 @@ function shoot(): void {
 	say(t('kept', { folio: folio(state.shots) }));
 	state.shots++;
 	showCamera();
-	const shot = state.shots;
-	setTimeout(() => {
-		if (state.scene !== 'camera' || state.shots !== shot) return;
-		play('land', -0.4);
-		if (!calm.matches) {
-			showCamera(true);
-			stage.wake();
-			setTimeout(() => {
-				if (state.scene !== 'camera' || state.shots !== shot) return;
-				showCamera();
-				stage.wake();
-			}, 140);
-		}
-	}, 420);
 	stage.wake();
 }
 

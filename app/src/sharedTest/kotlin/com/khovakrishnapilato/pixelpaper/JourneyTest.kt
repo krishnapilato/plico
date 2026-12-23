@@ -30,16 +30,16 @@ class JourneyTest {
         sees("Third")
         listOf("Second", "First", "Third").forEach(::pick)
         rule.onNodeWithTag("create").assertExists()
-        tap(R.string.table_create_pdf)
+        tap(R.string.table_create_document)
 
-        sees(R.string.work_creating)
+        sees(R.string.work_gathering)
         val seen = mutableListOf<Float>()
         for (page in 1..3) {
             sees(text(R.string.work_page, page, 3))
             progress()?.let(seen::add)
         }
         assertEquals("the band only closes", seen.sorted(), seen)
-        seesNoMore(text(R.string.work_creating))
+        seesNoMore(text(R.string.work_gathering))
 
         sees("3 pages")
         val document = ask { library.largest(10).first() }.size
@@ -52,13 +52,13 @@ class JourneyTest {
         lay("First", "Second")
         pick("First")
         pick("Second")
-        tap(R.string.table_create_pdf)
+        tap(R.string.table_create_document)
         sees(text(R.string.work_page, 1, 2))
         tap(R.string.action_cancel)
-        seesNoMore(text(R.string.work_creating))
+        seesNoMore(text(R.string.work_gathering))
         assertEquals(2, items())
         // What was picked is still picked: one tap tries again.
-        sees(R.string.table_create_pdf)
+        sees(R.string.table_create_document)
     }
 
     @Test
@@ -67,7 +67,7 @@ class JourneyTest {
         pick("Second")
         rule.activityRule.scenario.recreate()
         pick("First")
-        tap(R.string.table_create_pdf)
+        tap(R.string.table_create_document)
         sees(text(R.string.work_page, 1, 2))
         rule.activityRule.scenario.recreate()
         sees("2 pages")

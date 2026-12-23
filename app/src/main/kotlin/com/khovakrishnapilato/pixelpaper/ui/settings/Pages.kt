@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 
 /**
@@ -18,9 +19,11 @@ internal fun Context.openPage(address: Uri, scheme: ColorScheme) {
         .setToolbarColor(scheme.surface.toArgb())
         .setNavigationBarColor(scheme.surface.toArgb())
         .build()
+    val day = scheme.surface.luminance() > HALF
+    val look = if (day) CustomTabsIntent.COLOR_SCHEME_LIGHT else CustomTabsIntent.COLOR_SCHEME_DARK
     val page = CustomTabsIntent.Builder()
-        .setColorScheme(CustomTabsIntent.COLOR_SCHEME_DARK)
-        .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_DARK, colors)
+        .setColorScheme(look)
+        .setColorSchemeParams(look, colors)
         .setShowTitle(true)
         .build()
     try {
@@ -36,4 +39,5 @@ internal fun Context.openPage(address: Uri, scheme: ColorScheme) {
     }
 }
 
+private const val HALF = 0.5f
 private const val MAIL = "mailto"

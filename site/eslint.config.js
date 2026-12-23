@@ -16,7 +16,11 @@ export default defineConfig(
 	{
 		languageOptions: {
 			globals: { ...globals.browser },
-			parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname, extraFileExtensions: ['.astro'] }
+			parserOptions: {
+				projectService: { allowDefaultProject: ['public/*.js'] },
+				tsconfigRootDir: import.meta.dirname,
+				extraFileExtensions: ['.astro']
+			}
 		},
 		rules: {
 			eqeqeq: ['error', 'always'],
@@ -37,6 +41,6 @@ export default defineConfig(
 			'@typescript-eslint/switch-exhaustiveness-check': 'error'
 		}
 	},
-	{ files: ['**/*.astro', '**/*.astro/*', '*.config.*'], extends: [ts.configs.disableTypeChecked] },
+	{ files: ['**/*.astro', '**/*.astro/*', '*.config.*', 'public/*.js'], extends: [ts.configs.disableTypeChecked] },
 	{ files: ['*.config.*'], languageOptions: { globals: globals.node } }
 );

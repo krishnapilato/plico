@@ -34,20 +34,26 @@ class WorkOverlayTest {
     private var progress by mutableStateOf(Progress(R.string.work_creating))
     private var cancelled = 0
 
-    private fun page(done: Int, total: Int) =
-        Progress(R.string.work_creating, Step(done, total, Thumbnail("page $done")))
+    private fun page(label: Int, done: Int, total: Int) = Progress(label, Step(done, total, Thumbnail("page $done")))
 
     @Test
     fun everyPageIsNamedAndTheWordsChangeOnTheWay() {
         rule.runOnUiThread {
             rule.activity.setContent { PixelPaperTheme { WorkMessage(progress) { cancelled++ } } }
         }
-        val hints = app.resources.getStringArray(R.array.work_creating_hints)
-        for (done in 1..TOTAL) {
-            progress = page(done, TOTAL)
-            rule.waitForIdle()
-            rule.onNodeWithText(app.getString(R.string.work_page, done, TOTAL)).assertExists()
-            rule.onNodeWithText(hints[hintAt(done, TOTAL, hints.size)]).assertExists()
+        val words = mapOf(
+            R.string.work_gathering to R.array.work_gathering_hints,
+            R.string.work_creating to R.array.work_creating_hints,
+        )
+        for ((label, array) in words) {
+            val hints = app.resources.getStringArray(array)
+            for (done in 1..TOTAL) {
+                progress = page(label, done, TOTAL)
+                rule.waitForIdle()
+                rule.onNodeWithText(app.getString(label)).assertExists()
+                rule.onNodeWithText(app.getString(R.string.work_page, done, TOTAL)).assertExists()
+                rule.onNodeWithText(hints[hintAt(done, TOTAL, hints.size)]).assertExists()
+            }
         }
         rule.onNodeWithText(app.getString(R.string.action_cancel)).performClick()
         assertEquals(1, cancelled)

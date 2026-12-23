@@ -1,6 +1,6 @@
 /** Where every sheet belongs in each scene. Only numbers: world units, y up, the table at z = 0. */
 
-export type Scene = 'table' | 'camera' | 'list' | 'page' | 'deliver' | 'open';
+export type Scene = 'table' | 'camera' | 'list' | 'page' | 'deliver' | 'film' | 'promises' | 'open';
 
 export interface Area {
 	x: number;

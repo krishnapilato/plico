@@ -1,0 +1,473 @@
+/* The photographs one takes, the phone with its film, and the promises. */
+
+/* Around the viewfinder it is darker: one looks through the phone. */
+.finder::after {
+	position: absolute;
+	inset: 0;
+	content: '';
+	border-radius: 14px;
+	box-shadow: 0 0 0 200vmax var(--scrim);
+}
+
+.shots {
+	position: absolute;
+	bottom: 22px;
+	left: 22px;
+	z-index: 1;
+	width: clamp(54px, 15%, 104px);
+	aspect-ratio: 3 / 4;
+}
+
+.shots canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border: 3px solid #fff;
+	border-radius: 8px;
+	box-shadow: 0 4px 14px rgb(0 0 0 / 40%);
+}
+
+/* ---- the phone ---- */
+
+.film {
+	display: grid;
+	grid-template-columns: minmax(0, 36vw) 1fr;
+	align-items: start;
+	min-height: 190svh;
+}
+
+.phone {
+	position: sticky;
+	top: 5svh;
+	display: grid;
+	place-items: center;
+	pointer-events: auto;
+}
+
+/* 77 by 163 millimetres, as its body; the glass goes almost to the edge. The light comes from the upper left. */
+.phone-body {
+	--u: calc(min(86svh, 940px) / 163);
+
+	position: relative;
+	width: calc(var(--u) * 77);
+	height: calc(var(--u) * 163);
+	padding: calc(var(--u) * 2.1);
+	border-radius: calc(var(--u) * 9.3);
+	background: linear-gradient(135deg, #8c9096, #3a3d43 18%, #1d1f23 50%, #34373d 84%, #6e7278);
+	box-shadow:
+		inset 0 0 0 1px rgb(255 255 255 / 22%),
+		inset 0 0 0 calc(var(--u) * 0.7) #15161a,
+		1px 2px 3px rgb(0 0 0 / 45%),
+		14px 22px 34px rgb(0 0 0 / 34%),
+		44px 70px 110px rgb(0 0 0 / 34%);
+}
+
+/* The keys on its right side: power, then the volume. */
+.phone-body::before,
+.phone-body::after {
+	position: absolute;
+	right: calc(var(--u) * -0.7);
+	width: calc(var(--u) * 0.8);
+	content: '';
+	background: linear-gradient(90deg, #2a2c31, #6d7177);
+	border-radius: 0 2px 2px 0;
+}
+
+.phone-body::before {
+	top: calc(var(--u) * 42);
+	height: calc(var(--u) * 10);
+}
+
+.phone-body::after {
+	top: calc(var(--u) * 58);
+	height: calc(var(--u) * 21);
+}
+
+.screen {
+	height: 100%;
+	overflow: hidden;
+	background: #000;
+	border-radius: calc(var(--u) * 7.2);
+}
+
+.screen video {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.lens {
+	position: absolute;
+	top: calc(var(--u) * 4.4);
+	left: 50%;
+	width: calc(var(--u) * 4);
+	aspect-ratio: 1;
+	margin-left: calc(var(--u) * -2);
+	background: radial-gradient(circle at 38% 34%, #31415c, #0a0c10 42%, #000 70%);
+	border-radius: 50%;
+}
+
+.glass {
+	position: absolute;
+	inset: calc(var(--u) * 2.1);
+	background: linear-gradient(118deg, rgb(255 255 255 / 9%), rgb(255 255 255 / 0%) 26%);
+	border-radius: calc(var(--u) * 7.2);
+	pointer-events: none;
+}
+
+.steps {
+	display: grid;
+	gap: 2px;
+	list-style: none;
+}
+
+.steps button {
+	position: relative;
+	width: 100%;
+	min-height: 48px;
+	padding: 10px 0;
+	border: 0;
+	font: inherit;
+	text-align: left;
+	color: var(--on-surface-variant);
+	background: none;
+	cursor: pointer;
+	transition: color 0.3s;
+}
+
+.steps button::before,
+.steps button::after {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	height: 2px;
+	content: '';
+	background: var(--line);
+	border-radius: 1px;
+}
+
+.steps button::after {
+	background: var(--primary);
+	transform: scaleX(var(--done, 0));
+	transform-origin: left;
+	transition: transform 0.28s linear;
+}
+
+.steps button:hover,
+.steps [aria-current='true'] {
+	color: var(--on-surface);
+}
+
+.with-icon {
+	grid-auto-flow: column;
+	gap: 8px;
+	padding-left: 18px;
+}
+
+.with-icon svg {
+	width: 22px;
+	fill: currentcolor;
+}
+
+[aria-pressed='true'] > svg > .when-off,
+[aria-pressed='false'] > svg > .when-on {
+	display: none;
+}
+
+/* ---- the promises: down becomes sideways ---- */
+
+.promises {
+	padding-inline: 0;
+}
+
+.promises .window {
+	display: grid;
+	align-content: center;
+	gap: 1rem;
+	min-height: 100svh;
+	overflow: clip;
+	background: linear-gradient(transparent, rgb(from var(--night) r g b / 55%) 30% 70%, transparent);
+	pointer-events: auto;
+}
+
+.promises .window > :not(ul) {
+	margin-inline: var(--gutter);
+}
+
+.moving .promises {
+	min-height: 330svh;
+	padding-bottom: 0;
+}
+
+.moving .promises .window {
+	position: sticky;
+	top: 0;
+}
+
+.facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+	padding: 28px var(--gutter);
+	list-style: none;
+}
+
+.moving .facts {
+	flex-wrap: nowrap;
+	width: max-content;
+}
+
+.facts li {
+	display: grid;
+	flex: 0 0 auto;
+	align-content: space-between;
+	gap: 3rem;
+	width: min(27rem, 78vw);
+	min-height: min(21rem, 52svh);
+	padding: 30px;
+	color: var(--on-surface-variant);
+	background: var(--surface-container);
+	border: 1px solid var(--line);
+	border-radius: 28px;
+	box-shadow: 10px 16px 40px rgb(0 0 0 / 22%);
+}
+
+.facts strong {
+	font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+	font-weight: 460;
+	font-stretch: 112%;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	color: var(--tone);
+	text-wrap: balance;
+}
+
+/* ---- privacy ---- */
+
+.paper {
+	display: grid;
+	gap: 1rem;
+	max-width: 42rem;
+	margin: 0 auto;
+	padding: 14vh 24px calc(var(--banner) + 10vh);
+	pointer-events: auto;
+}
+
+.paper h2 {
+	font-size: 1.6rem;
+}
+
+.privacy {
+	grid-template-columns: minmax(0, 1fr);
+	max-width: 62rem;
+	overflow: visible;
+}
+
+.lead {
+	max-width: 38rem;
+	font-size: 1.1875rem;
+	text-wrap: pretty;
+}
+
+.proofs-head {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-top: 1.6rem;
+}
+
+.proofs-head h2 {
+	flex: 1;
+}
+
+.proofs {
+	display: grid;
+	grid-auto-columns: min(33rem, 86%);
+	grid-auto-flow: column;
+	gap: 16px;
+	overflow-x: auto;
+	border-radius: 28px;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.proofs figure {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	gap: 20px;
+	margin: 0;
+	padding: 24px;
+	background: var(--surface-container);
+	border: 1px solid var(--line);
+	border-radius: 28px;
+	scroll-snap-align: start;
+}
+
+/* Code as in a photograph of an editor: a window on a coloured desk, the same in both looks. */
+.desk {
+	display: grid;
+	align-items: center;
+	padding: clamp(14px, 3vw, 30px);
+	background: linear-gradient(140deg, #8fb0ff, #6f63b8 55%, #2b4678);
+	border-radius: 18px;
+}
+
+.proofs figure:nth-child(3n) .desk {
+	background: linear-gradient(140deg, #8ed5b1, #2f7f93 55%, #2b4678);
+}
+
+.proofs figure:nth-child(3n + 1) .desk {
+	background: linear-gradient(140deg, #f8bb71, #b0567a 55%, #4a3e76);
+}
+
+.editor {
+	overflow: hidden;
+	background: #12151c;
+	border-radius: 12px;
+	box-shadow: 0 18px 44px rgb(0 0 0 / 42%);
+}
+
+/* The three lights of a window, then the name of the file. */
+.file {
+	padding: 13px 16px 0 78px;
+	overflow: hidden;
+	font-size: 0.75rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: #a9adba;
+	background:
+		radial-gradient(circle, #ff5f57 5.5px, transparent 6px) 14px 14px / 16px 16px no-repeat,
+		radial-gradient(circle, #febc2e 5.5px, transparent 6px) 33px 14px / 16px 16px no-repeat,
+		radial-gradient(circle, #28c840 5.5px, transparent 6px) 52px 14px / 16px 16px no-repeat;
+}
+
+.proofs pre {
+	max-height: 18rem;
+	margin: 0;
+	padding: 14px 18px 20px;
+	overflow: auto;
+	font:
+		0.8125rem / 1.7 ui-monospace,
+		'Cascadia Code',
+		Menlo,
+		monospace;
+	color: #e2e2e9;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	tab-size: 2;
+}
+
+.note {
+	color: #969cab;
+}
+
+.string {
+	color: #8ed5b1;
+}
+
+.tag {
+	color: #8dcff2;
+}
+
+.key {
+	color: #ccbdff;
+}
+
+.shot img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 12px;
+	box-shadow: 0 18px 44px rgb(0 0 0 / 42%);
+}
+
+.shot .by-light,
+[data-look='light'] .shot .by-dark {
+	display: none;
+}
+
+[data-look='light'] .shot .by-light {
+	display: block;
+}
+
+.proofs figcaption {
+	min-height: 7.4em;
+	line-height: 1.55;
+	color: var(--on-surface-variant);
+}
+
+.proofs strong {
+	display: block;
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: var(--on-surface);
+}
+
+.brief {
+	display: grid;
+	gap: 0;
+	margin-top: 1rem;
+}
+
+.brief div {
+	display: grid;
+	grid-template-columns: 11rem 1fr;
+	gap: 4px 24px;
+	padding: 18px 0;
+	border-color: var(--line);
+}
+
+.brief dt {
+	font-weight: 600;
+	color: var(--on-surface);
+}
+
+.brief dd {
+	font-weight: 400;
+	color: var(--on-surface-variant);
+}
+
+@media (width < 860px) {
+	.film {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+		min-height: 0;
+		padding: 9svh 0 24svh;
+	}
+
+	/* On a phone one sees the phone first. */
+	.phone {
+		position: relative;
+		top: 0;
+		order: -1;
+		width: 100%;
+	}
+
+	.phone-body {
+		--u: calc(min(76svh, 172vw) / 163);
+	}
+
+	.proofs pre {
+		padding: 12px 14px 16px;
+		font-size: 0.6875rem;
+	}
+
+	.brief,
+	.brief div {
+		grid-template-columns: 1fr;
+	}
+
+	.paper {
+		padding-top: 12vh;
+	}
+}
+
+.flat .film,
+.flat .promises .window {
+	min-height: 0;
+}

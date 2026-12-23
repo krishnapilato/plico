@@ -123,32 +123,7 @@ def mark(size, scale):
         '</vector>',
     ]) + "\n"
 
-DROP = 80  # how far above its place each sheet starts: out of the circle the splash shows
-FALL = 900  # ms each sheet takes to land
-STAGGER = 650  # ms between one sheet and the next
-
-def splash():
-    """The splash icon: the sheets of the icon fall onto the white one after another, book first."""
-    body = vector(drop=True).split("\n", 1)[1].replace(
-        '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
-        '<vector')
-    fall = lambda i: (f'    <target android:name="sheet{i}"><aapt:attr name="android:animation">'
-                      f'<objectAnimator android:propertyName="translateY" android:valueFrom="-{DROP}" android:valueTo="0" '
-                      f'android:startOffset="{i * STAGGER}" android:duration="{FALL}" '
-                      f'android:interpolator="@android:interpolator/fast_out_slow_in" /></aapt:attr></target>')
-    return "\n".join([
-        '<?xml version="1.0" encoding="utf-8"?>',
-        '<!-- The splash: the sheets of the icon land one on another while the table loads. Drawn by site/scripts/icon.py. -->',
-        '<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"',
-        '    xmlns:aapt="http://schemas.android.com/aapt">',
-        '    <aapt:attr name="android:drawable">',
-        body.rstrip("\n"),
-        '    </aapt:attr>',
-        *[fall(i) for i in range(len(SHEETS))],
-        '</animated-vector>',
-    ]) + "\n"
-
-def vector(mono=False, drop=False):
+def vector(mono=False):
     if mono:
         return mark(108, SCALE)
     out = ['<?xml version="1.0" encoding="utf-8"?>',
@@ -158,9 +133,7 @@ def vector(mono=False, drop=False):
            '    android:viewportWidth="108"', '    android:viewportHeight="108">',
            # Within the circle a launcher may cut it to, corners included.
            f'    <group android:pivotX="54" android:pivotY="54" android:scaleX="{SCALE}" android:scaleY="{SCALE}">']
-    for i, s in enumerate(SHEETS):
-        if drop:
-            out.append(f'    <group android:name="sheet{i}" android:translateY="-{DROP}">')
+    for s in SHEETS:
         out.append(f'    <group android:pivotX="{s["cx"]}" android:pivotY="{s["cy"]}" android:rotation="{s["angle"]}">')
         if True:
             for d, fill, alpha, stroke in s["shapes"]:
@@ -171,8 +144,6 @@ def vector(mono=False, drop=False):
                     attrs = f'android:strokeColor="{hexa(stroke[0], alpha)}" android:strokeWidth="{stroke[1]}" ' + attrs
                 out.append(f'        <path {attrs} />')
         out.append('    </group>')
-        if drop:
-            out.append('    </group>')
     out.append('    </group>')
     out.append('</vector>')
     return "\n".join(out) + "\n"
@@ -199,7 +170,6 @@ if __name__ == "__main__":
     root = sys.argv[1]
     open(f"{root}/app/src/main/res/drawable/ic_launcher_foreground.xml", "w", newline="\n").write(vector())
     open(f"{root}/app/src/main/res/drawable/ic_launcher_monochrome.xml", "w", newline="\n").write(vector(mono=True))
-    open(f"{root}/app/src/main/res/drawable/splash.xml", "w", newline="\n").write(splash())
     open(f"{root}/app/src/main/res/drawable/logo.xml", "w", newline="\n").write(mark(24, 1.5))
     open(f"{root}/site/public/plico-icon.svg", "w", newline="\n").write(svg() + "\n")
     open(f"{root}/docs/logo.svg", "w", newline="\n").write(svg() + "\n")

@@ -1,14 +1,18 @@
 /** The visitor sits down at the table. */
 import { banner } from './banner.ts';
 import { connect } from './controls.ts';
-import { offer } from './deliver.ts';
+import { offer, retell } from './deliver.ts';
+import { film } from '../scripts/film.ts';
+import { byDay } from '../scripts/look.ts';
+import { move } from '../scripts/motion.ts';
 import { calm, find, part } from './dom.ts';
 import { covered, listen } from './hands.ts';
 import type { Scene } from './layout.ts';
-import { drawAhead, drawBadges, drawChosen } from './panels.ts';
+import { drawAgain, drawAhead, drawBadges, drawChosen } from './panels.ts';
 import { invite, layDown, show } from './scenes.ts';
 import { Stage } from './stage.ts';
-import { setStage, stage, state, urls } from './state.ts';
+import { readNames, setStage, stage, state, urls } from './state.ts';
+import { readWords } from './words.ts';
 
 function badgePlace(index: number): { x: number; y: number } | null {
 	const sheet = stage.sheets[index];
@@ -61,6 +65,10 @@ async function begin(): Promise<void> {
 	calm.addEventListener('change', () => {
 		stage.still = calm.matches;
 	});
+	stage.day(byDay());
+	addEventListener('look', () => {
+		stage.day(byDay());
+	});
 	stage.ondraw = (): void => {
 		drawBadges(badgePlace);
 	};
@@ -76,12 +84,20 @@ async function begin(): Promise<void> {
 	inviteWhenIdle();
 	drawChosen();
 	drawAhead();
+	addEventListener('language', () => {
+		readWords();
+		readNames();
+		drawAgain();
+		retell();
+	});
+	move();
 	document.documentElement.classList.add('ready');
 	stage.wake();
 }
 
 // The banner works even where the table cannot be drawn.
 banner();
+film();
 
 begin().catch(() => {
 	// No WebGL: the words are still there.

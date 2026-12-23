@@ -1,46 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base, type Page } from '@playwright/test';
-
-/** Anything the browser complains about fails the test, and so does any request that leaves the site. */
-const test = base.extend<{ quiet: string[] }>({
-	quiet: [
-		async ({ page, baseURL }, use): Promise<void> => {
-			const complaints: string[] = [];
-			const complain = (text: string): void => {
-				complaints.push(text);
-			};
-			page.on('console', (message) => {
-				complain(`${message.type()}: ${message.text()}`);
-			});
-			page.on('pageerror', ({ message }) => {
-				complain(message);
-			});
-			page.on('requestfailed', (request) => {
-				if (!request.url().startsWith('blob:')) complain(`failed: ${request.url()}`);
-			});
-			page.on('request', (request) => {
-				const url = request.url();
-				if (!url.startsWith(new URL(baseURL ?? '').origin) && !url.startsWith('blob:')) complain(`outside: ${url}`);
-			});
-			await use(complaints);
-			// Without a graphics card the driver reports its own slowness: the page cannot help it.
-			expect(complaints.filter((text) => !/GL Driver Message|software WebGL/.test(text))).toEqual([]);
-		},
-		{ auto: true }
-	]
-});
-
-async function sit(page: Page): Promise<void> {
-	await page.goto('./');
-	await expect(page.locator('html')).toHaveClass(/ready/);
-}
-
-async function go(page: Page, id: string): Promise<void> {
-	await page.evaluate((name) => {
-		document.getElementById(name)?.scrollIntoView({ behavior: 'instant' });
-	}, id);
-	await expect(page.locator('html')).toHaveAttribute('data-scene', id);
-}
+import { expect } from '@playwright/test';
+import { go, sit, test } from './visit.ts';
 
 test('the whole visit', async ({ page }) => {
 	await sit(page);
@@ -189,6 +149,82 @@ test('resetting edits', async ({ page }) => {
 	await expect(page.locator('#recipe')).toContainText('No changes');
 });
 
+test('the camera keeps what the viewfinder sees', async ({ page }) => {
+	await sit(page);
+	await go(page, 'camera');
+	for (let shot = 1; shot <= 5; shot++) {
+		await page.locator('#shutter').click();
+		await expect(page.locator('#folio')).toHaveText(String(shot + 1));
+	}
+	// The oldest go under the pile.
+	const photos = page.locator('.shots canvas');
+	await expect(photos).toHaveCount(4);
+	const shades = await photos.last().evaluate((photo: HTMLCanvasElement) => {
+		const data = photo.getContext('2d')?.getImageData(0, 0, photo.width, photo.height).data ?? [];
+		return new Set(data).size;
+	});
+	expect(shades).toBeGreaterThan(20);
+});
+
+test('the film starts when one gets there, stops, and starts again', async ({ page }) => {
+	await sit(page);
+	const video = page.locator('.screen video');
+	const at = (): Promise<number> => video.evaluate((film: HTMLVideoElement) => film.currentTime);
+	const still = (): Promise<boolean> => video.evaluate((film: HTMLVideoElement) => film.paused);
+	// Nothing is downloaded for who never gets there.
+	expect(await video.getAttribute('src')).toBeNull();
+	await go(page, 'film');
+	await expect(video).toHaveAttribute('src', /en-dark\.webm$/);
+	await expect.poll(at).toBeGreaterThan(0.3);
+	await page.getByRole('button', { name: 'Try to go online' }).click();
+	await expect.poll(at).toBeGreaterThan(20);
+	await page.locator('#film-again').click();
+	await expect.poll(at).toBeLessThan(5);
+	await page.locator('#film-pause').click();
+	expect(await still()).toBe(true);
+	await page.locator('#film-pause').click();
+	await expect.poll(still).toBe(false);
+	await go(page, 'table');
+	await expect.poll(still).toBe(true);
+});
+
+test('dark first, light for who asks, on every page', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'light' });
+	await sit(page);
+	const back = (): Promise<string> => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+	expect(await back()).toBe('rgb(12, 15, 21)');
+	await page.getByRole('button', { name: 'Light look' }).click();
+	await expect.poll(back).toBe('rgb(230, 232, 240)');
+	await page.goto('./it/privacy/');
+	expect(await back()).toBe('rgb(230, 232, 240)');
+	await expect(page.locator('.shot .by-light')).toBeVisible();
+	await expect(page.locator('.shot .by-dark')).toBeHidden();
+	await page.locator('#look').click();
+	await expect.poll(back).toBe('rgb(12, 15, 21)');
+	expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test('the promises pass sideways', async ({ page }) => {
+	await sit(page);
+	await go(page, 'promises');
+	const last = page.getByText('Nothing is locked in.');
+	await expect(last).not.toBeInViewport();
+	await page.evaluate(() => {
+		const section = document.querySelector('.promises');
+		scrollBy({ top: (section?.getBoundingClientRect().bottom ?? 0) - innerHeight - 4, behavior: 'instant' });
+	});
+	await expect(last).toBeInViewport({ ratio: 1 });
+});
+
+test('the proofs of the privacy page come from the app', async ({ page }) => {
+	await page.goto('./privacy/');
+	await expect(page.locator('.proofs figure')).toHaveCount(7);
+	await expect(page.locator('.proofs pre').first()).toContainText('android.permission.INTERNET');
+	await expect(page.locator('#earlier')).toBeDisabled();
+	await page.locator('#later').click();
+	await expect(page.locator('#earlier')).toBeEnabled();
+});
+
 test('the banner steps aside while reading on and comes back', async ({ page }) => {
 	await sit(page);
 	const bar = page.locator('.banner');
@@ -214,9 +250,15 @@ test('the banner steps aside while reading on and comes back', async ({ page }) 
 	await expect(mail).toHaveAttribute('href', /^mailto:\S+@\S+\.\S+$/);
 });
 
-for (const path of ['./', './privacy/', './it/', './it/privacy/', './404.html'])
-	test(`${path} is accessible, fits the window and refuses what is foreign`, async ({ page }) => {
+for (const [path, look] of ['./', './privacy/', './it/', './it/privacy/', './404.html'].flatMap((at) => [
+	[at, 'dark'] as const,
+	[at, 'light'] as const
+]))
+	test(`${path} is accessible in the ${look} look, fits the window and refuses what is foreign`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.addInitScript((chosen) => {
+			if (chosen === 'light') localStorage.setItem('look', chosen);
+		}, look);
 		await page.goto(path);
 		const policy = await page.locator('meta[http-equiv=Content-Security-Policy]').getAttribute('content');
 		expect(policy).toContain("default-src 'none'");

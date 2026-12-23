@@ -31,6 +31,9 @@ sealed interface Place : NavKey {
     data object Language : Place
 
     @Serializable
+    data object Theme : Place
+
+    @Serializable
     data object Tutorial : Place
 
     @Serializable

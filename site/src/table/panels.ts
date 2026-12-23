@@ -21,7 +21,7 @@ export const contrast = find('#contrast', HTMLInputElement);
 export function drawChosen(): void {
 	const { chosen } = state;
 	const count = chosen.length;
-	part('#start').textContent = count === 0 ? START : t('start', { count });
+	part('#start').textContent = count === 0 ? (part('#start').dataset['none'] ?? '') : t('start', { count });
 	for (const [i, box] of document.querySelectorAll<HTMLInputElement>('#pick input').entries())
 		box.checked = chosen.includes(i);
 }
@@ -42,8 +42,6 @@ function line(index: number, at: number): HTMLElement {
 
 /** The spring of the stylesheet. */
 const SPRING = getComputedStyle(document.documentElement).getPropertyValue('--spring');
-/** What the button says before anything is chosen. */
-const START = part('#start').textContent;
 let written = '';
 
 /** A line that changes place slides there from where it was, as its sheet does on the table. */
@@ -93,6 +91,13 @@ export function drawPage(): void {
 		count: chosen.length
 	});
 	part('#recipe').textContent = words(made);
+}
+
+/** The same, in the language the page has just taken. */
+export function drawAgain(): void {
+	written = '';
+	drawAhead();
+	drawChosen();
 }
 
 /** Numbers on the sheets. */

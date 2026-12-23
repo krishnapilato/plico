@@ -19,6 +19,10 @@
 	--on-surface: #e2e2e9;
 	--on-surface-variant: #c4c6d0;
 	--outline-variant: #44474f;
+	--night: rgb(9 12 18);
+	--line: rgb(173 198 255 / 12%);
+	--back: #0c0f15;
+	--scrim: rgb(5 7 11 / 42%);
 	--spring: linear(0, 0.21 8%, 0.62 19%, 0.9 30%, 1.02 41%, 1.035 50%, 1.01 68%, 1);
 	--banner: 56px;
 	--gutter: clamp(20px, 5vw, 88px);
@@ -28,6 +32,33 @@
 	font-optical-sizing: auto;
 }
 
+/* By day: the scheme of the app when one chooses the light look. */
+:root[data-look='light'] {
+	--primary: #325da8;
+	--on-primary: #fff;
+	--primary-container: #d8e2ff;
+	--on-primary-container: #0f448e;
+	--violet: #564a83;
+	--rose: #803e47;
+	--sage: #105e41;
+	--ochre: #744906;
+	--teal: #005977;
+	--surface: #f3f3fa;
+	--surface-low: #f9f9ff;
+	--surface-container: #fff;
+	--surface-high: #e8e7ef;
+	--surface-highest: #e2e2e9;
+	--on-surface: #1a1b20;
+	--on-surface-variant: #44474f;
+	--outline-variant: #c5c6d0;
+	--night: rgb(238 240 247);
+	--line: rgb(50 93 168 / 16%);
+	--back: #e6e8f0;
+	--scrim: rgb(238 240 247 / 58%);
+
+	color-scheme: light;
+}
+
 * {
 	box-sizing: border-box;
 }
@@ -35,7 +66,7 @@
 body {
 	margin: 0;
 	color: var(--on-surface);
-	background: #0c0f15;
+	background: var(--back);
 	-webkit-font-smoothing: antialiased;
 	-webkit-tap-highlight-color: transparent;
 }
@@ -144,7 +175,12 @@ a {
 .shade {
 	position: fixed;
 	inset: 0;
-	background: linear-gradient(90deg, rgb(9 12 18 / 88%) 14%, rgb(9 12 18 / 62%) 34%, rgb(9 12 18 / 0%) 54%);
+	background: linear-gradient(
+		90deg,
+		rgb(from var(--night) r g b / 88%) 14%,
+		rgb(from var(--night) r g b / 62%) 34%,
+		rgb(from var(--night) r g b / 0%) 54%
+	);
 	pointer-events: none;
 }
 
@@ -409,10 +445,6 @@ section {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.is-current > .words > * {
-		animation: section-arrive 420ms calc(sibling-index() * 45ms) ease-out backwards;
-	}
-
 	.button,
 	.icon {
 		transition:
@@ -424,18 +456,6 @@ section {
 	.button:enabled:active,
 	.icon:enabled:active {
 		scale: 0.96;
-	}
-}
-
-@keyframes section-arrive {
-	from {
-		opacity: 0;
-		translate: 0 14px;
-	}
-
-	to {
-		opacity: 1;
-		translate: 0 0;
 	}
 }
 
@@ -632,7 +652,7 @@ dd {
 /* ---- the last word ---- */
 
 .open {
-	min-height: 0;
+	min-height: 100svh;
 }
 
 .words.wide {
@@ -641,29 +661,7 @@ dd {
 	max-width: min(34rem, 36vw);
 }
 
-.facts {
-	display: grid;
-	gap: 0.7rem;
-	list-style: none;
-}
-
 /* Each promise its own colour, as the rows of the settings in the app. */
-.facts > * {
-	position: relative;
-	padding-left: 1.1rem;
-}
-
-.facts > ::before {
-	position: absolute;
-	top: 0.55em;
-	left: 0;
-	width: 0.45rem;
-	height: 0.45rem;
-	content: '';
-	background: var(--tone);
-	border-radius: 50%;
-}
-
 .facts > :nth-child(1) {
 	--tone: var(--sage);
 }
@@ -684,11 +682,6 @@ dd {
 	--tone: var(--violet);
 }
 
-.facts strong {
-	color: var(--on-surface);
-	font-weight: 600;
-}
-
 /* ---- always in view ---- */
 
 .banner {
@@ -705,7 +698,7 @@ dd {
 	padding: 8px 16px max(8px, env(safe-area-inset-bottom));
 	line-height: 1.3;
 	text-align: center;
-	background: rgb(17 19 24 / 62%);
+	background: rgb(from var(--surface) r g b / 72%);
 	backdrop-filter: blur(18px) saturate(140%);
 }
 
@@ -728,22 +721,6 @@ dd {
 	color: var(--on-surface);
 }
 
-/* ---- privacy ---- */
-
-.paper {
-	display: grid;
-	gap: 1rem;
-	max-width: 42rem;
-	margin: 0 auto;
-	padding: 14vh 24px calc(var(--banner) + 10vh);
-	pointer-events: auto;
-}
-
-.paper h2 {
-	margin-top: 1.4rem;
-	font-size: 1.6rem;
-}
-
 /* ---- phones: the table above, the words on a sheet below ---- */
 
 @media (width < 860px) {
@@ -753,7 +730,7 @@ dd {
 
 	.free,
 	.finder {
-		inset: 18px 18px 56svh;
+		inset: 68px 18px 54svh;
 	}
 
 	.shade {
@@ -767,6 +744,7 @@ dd {
 	}
 
 	section:last-child {
+		min-height: 0;
 		padding-bottom: 0;
 	}
 

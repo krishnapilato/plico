@@ -1,6 +1,7 @@
 /** Fingers and mouse on the sheets. */
 import { turnPage } from './controls.ts';
-import { calm, pan, part, say } from './dom.ts';
+import { pan, part, say } from './dom.ts';
+import { glide } from '../scripts/scroll.ts';
 import { RATIO, slots } from './layout.ts';
 import { choose, showList, showPage } from './scenes.ts';
 import { QUICK, type Sheet } from './sheet.ts';
@@ -89,6 +90,7 @@ function carry({ sheet, grip }: Hold, event: PointerEvent): void {
 	showList(sheet.index);
 	part(`#order [data-sheet='${sheet.index}']`).classList.add('carrying');
 	stage.canvas.style.cursor = 'grabbing';
+	sheet.grip = { x: -grip.x, y: -grip.y };
 	sheet.go({ ...at, z: 0.7, size, bow: 0.06, curl: 0.12 }, QUICK);
 	stage.wake();
 }
@@ -113,13 +115,14 @@ function tap(index: number): void {
 	if (state.scene === 'table') choose(index, !state.chosen.includes(index));
 	else if (state.scene === 'list' && state.chosen.includes(index)) {
 		state.focus = index;
-		part('#page').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+		glide('#page');
 	}
 }
 
 function up(event: PointerEvent): void {
 	const held = hold;
 	hold = null;
+	if (held) held.sheet.grip = null;
 	stage.canvas.style.cursor = '';
 	if (!held) return;
 	const { index } = held.sheet;

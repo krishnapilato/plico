@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Every check is on and every warning is an error. These are the only exceptions; see DECISIONS.md. -->
 <lint>
-    <!-- Only needed for the transition between a tile and the photograph it opens. -->
+    <!-- The transition between a tile and the photograph it opens; and whether it is day, beside the colour scheme. -->
     <issue id="ComposeCompositionLocalUsage">
         <option
             name="allowed-composition-locals"
-            value="LocalSharedScope,LocalOpenedItem" />
+            value="LocalSharedScope,LocalOpenedItem,LocalDark" />
     </issue>
     <!-- The one place where view models are made. -->
     <issue id="ComposeViewModelInjection">

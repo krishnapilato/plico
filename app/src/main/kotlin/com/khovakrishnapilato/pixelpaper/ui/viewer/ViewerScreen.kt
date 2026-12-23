@@ -36,6 +36,7 @@ import com.khovakrishnapilato.pixelpaper.ui.components.ConfirmDialog
 import com.khovakrishnapilato.pixelpaper.ui.components.DetailsSheet
 import com.khovakrishnapilato.pixelpaper.ui.components.LocalOpenedItem
 import com.khovakrishnapilato.pixelpaper.ui.components.ZoomableImage
+import com.khovakrishnapilato.pixelpaper.ui.components.deskColor
 import com.khovakrishnapilato.pixelpaper.ui.components.sharedItem
 import com.khovakrishnapilato.pixelpaper.ui.formatDate
 
@@ -50,7 +51,7 @@ fun ViewerScreen(
     val ids by model.ids.collectAsStateWithLifecycle()
     val list = ids
     LaunchedEffect(list) { if (list?.isEmpty() == true) onBack() }
-    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
+    Box(modifier.fillMaxSize().background(deskColor())) {
         if (!list.isNullOrEmpty()) ViewerPager(model, list, startId, onGo, onBack)
     }
 }
@@ -156,7 +157,7 @@ private fun ViewerTop(visible: Boolean, title: String, onBack: () -> Unit, modif
             title = { Text(title, style = MaterialTheme.typography.titleMedium) },
             navigationIcon = { ActionIcon(R.drawable.ic_back, R.string.action_back, onBack) },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = VEIL),
+                containerColor = deskColor().copy(alpha = VEIL),
             ),
         )
     }

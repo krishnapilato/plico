@@ -2,17 +2,17 @@
 	{
 		"name": "JavaScript (brotli)",
 		"path": "dist/_astro/*.js",
-		"limit": "121 kB"
+		"limit": "172 kB"
 	},
 	{
 		"name": "CSS (brotli)",
 		"path": "dist/_astro/*.css",
-		"limit": "4 kB"
+		"limit": "6.5 kB"
 	},
 	{
 		"name": "HTML (brotli)",
 		"path": "dist/index.html",
-		"limit": "4.2 kB"
+		"limit": "5.7 kB"
 	},
 	{
 		"name": "Roboto Flex, the latin letters",
@@ -24,6 +24,12 @@
 		"name": "The twelve sheets",
 		"path": "dist/sheets/*.jpg",
 		"limit": "2.07 MB",
+		"brotli": false
+	},
+	{
+		"name": "One film: only the one in the language and the look of the visitor is loaded",
+		"path": "dist/film/en-dark.webm",
+		"limit": "1.4 MB",
 		"brotli": false
 	}
 ]

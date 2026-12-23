@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.khovakrishnapilato.pixelpaper.data.Limits
 import com.khovakrishnapilato.pixelpaper.data.TableSort
+import com.khovakrishnapilato.pixelpaper.data.ThemeChoice
 import com.khovakrishnapilato.pixelpaper.data.edit.Look
 import com.khovakrishnapilato.pixelpaper.data.edit.Recipe
 import com.khovakrishnapilato.pixelpaper.data.files.replaceWhole
@@ -160,6 +161,20 @@ class ScreensTest {
         tap(R.string.editor_paste)
         until("pasted") { ask { library.find(first) }?.recipe?.look == Look.CLEAN }
         assertEquals(Recipe(), ask { library.find(second) }?.recipe)
+    }
+
+    @Test
+    fun theLookIsDarkUntilAnotherIsChosen() = with(phone) {
+        assertEquals(ThemeChoice.DARK, ask { settings.values.first() }.theme)
+        tap(R.string.settings_title)
+        sees(R.string.theme_dark)
+        tap(R.string.settings_theme)
+        tap(R.string.theme_light)
+        until("remembered") { ask { settings.values.first() }.theme == ThemeChoice.LIGHT }
+        tap(R.string.action_back)
+        sees(R.string.theme_light)
+        rule.activityRule.scenario.recreate()
+        sees(R.string.theme_light)
     }
 
     @Test

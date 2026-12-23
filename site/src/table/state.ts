@@ -13,7 +13,10 @@ export interface Recipe {
 const READY_MADE = [0, 1, 5, 8, 11];
 
 export const urls = list('#sheets');
-export const names = list('#names');
+export let names = list('#names');
+export function readNames(): void {
+	names = list('#names');
+}
 
 interface State {
 	scene: Scene;

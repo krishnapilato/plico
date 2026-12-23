@@ -17,10 +17,10 @@ apart at a glance; chips show one kind alone.
 **Redaction removes pixels from copies, not from the original.** The black box is drawn into the new file, which carries no
 metadata. The original stays on the phone, because originals are never written over; the editor says so.
 
-**Four seconds.** Making a PDF stays on the screen for four seconds, whatever it takes, by request. It comes before
+**Four seconds.** Making a document or its PDF stays on the screen for four seconds, whatever it takes, by request. It comes before
 the work when the work is instant, so that cancelling leaves nothing behind. Meanwhile each page lands on a pile, felt as a
 light tick, and counted below it, "Page 4 of 7": nothing spins or fills over the pages. When the file itself is written, to share or to save it, the same pile
-follows the real work, page by page.
+follows the real work, page by page. Only then do the words speak of a PDF: before, the photographs are only gathered into a document, and the screen says that.
 
 **Sealed.** No network permission, an empty trust store, cleartext off, no backup to the cloud, intents must match a declared
 filter, memory tagging on, one exported activity. `checkBudgets` reads the merged manifest and fails if a library changes
@@ -35,9 +35,18 @@ custom tab looks as much a part of it, and it is the browser that goes online.
 **One button, two gestures.** A tap on the camera is the camera; held, photographs and PDF files already on the phone come out
 of it. The search and the filters stay still while the table scrolls.
 
-**Icons are Material Symbols Rounded**, as Google publishes them. None is drawn by hand, the mark of Plico apart: a book
+**Icons are Material Symbols Rounded**, as Google publishes them. Drawn for Plico, solid and round, are only the three
+that bring pages in (camera, photographs, PDF) and its mark: a book
 page, a magazine page and a notebook sheet on white, drawn by `site/scripts/icon.py`. **Colours** are Google's own hues,
 drawn a little towards the blue of Plico and taken at the tones of the dark scheme (`Tones.kt`).
+
+**Dark first, light by choice.** The app starts dark on every phone, whatever the phone does; the settings offer dark, light or
+like the phone. The camera stays dark by day, as nothing may shine around a picture. The choice also reaches the background
+Android shows at the start (`setSplashScreenTheme`), so a light app does not open on a dark flash.
+
+**The web page shows the real app.** The films on its phone, and the one in the README, are recordings of the demo; the code on the
+privacy page is read from the files of the app when the page is built, and the build stops if a proof is no longer there. Nothing
+comes from other sites. Lenis and GSAP carry the scroll; with reduced motion the page stands still and says the same.
 
 **No text recognition.** Left out for good, because of its weight: ML Kit adds an 11 MB native library per architecture and does not
 list Greek; Tesseract needs 14 to 25 MB of language files.
@@ -48,7 +57,7 @@ starting again, so the old page can dissolve into the new one.
 
 **Licenses are the end credits.** The names roll as after a film and each one opens its whole license, kept in the app.
 
-**Four seconds of opening, at every start.** A decision of experience, not of loading: the sheets of the icon land one after another and the name is written under them, letter by letter, in four seconds that the animation fills from start to end. Behind it the table is read and its first pictures are put in memory, so that it then appears whole. A library slower than that is waited for, never past six and a half seconds.
+**No opening.** The splash Android insists on is the bare background of the app: no icon, no name, nothing to wait for. The first frame is held until the table has its rows and pictures, so that it appears whole, and never longer than a second.
 
 **Phones only.** The release APK carries arm64 libraries: the app is for 64-bit phones and tablets.
 

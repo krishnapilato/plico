@@ -37,7 +37,7 @@
     <string name="table_empty_body">Fotografa una pagina o porta qui quello che hai già. Foto e documenti stanno insieme.</string>
     <string name="table_nothing_title">Nessun risultato</string>
     <string name="table_nothing_body">Prova con un altro nome, o mostra di nuovo tutto.</string>
-    <string name="table_create_pdf">Crea PDF</string>
+    <string name="table_create_document">Crea documento</string>
     <string name="untitled">Senza titolo</string>
     <string name="photo_description">Foto, %1$s</string>
     <string name="document_description">Documento %1$s, %2$s</string>
@@ -77,12 +77,22 @@
         <item quantity="many">Non è stato possibile leggere %1$d file</item>
         <item quantity="other">Non è stato possibile leggere %1$d file</item>
     </plurals>
+    <!-- Photos become a document: no PDF is written yet, and the words must not say so. -->
+    <string name="work_gathering">Raccolgo le tue pagine</string>
     <string name="work_creating">Creo il tuo PDF</string>
     <string name="work_importing">Importo</string>
     <string name="work_preparing">Preparo la copia</string>
     <string name="work_saving">Salvo</string>
     <string name="work_count">%1$d di %2$d</string>
     <string name="work_page">Pagina %1$d di %2$d</string>
+    <string-array name="work_gathering_hints">
+        <item>Prendo le prime pagine.</item>
+        <item>Le tengo nel tuo ordine.</item>
+        <item>Lascio gli originali come sono.</item>
+        <item>Non copio nemmeno un file.</item>
+        <item>Le chiudo con la fascia.</item>
+    </string-array>
+    <string name="work_gathering_hint">Metto insieme le pagine, nel tuo ordine.</string>
     <string-array name="work_creating_hints">
         <item>Raccolgo i primi fogli.</item>
         <item>Allineo gli angoli.</item>
@@ -142,6 +152,10 @@
     <string name="settings_about">Informazioni</string>
     <string name="settings_trash_body">%1$s, per 30 giorni</string>
     <string name="settings_storage_body">%1$s usati, di cui %2$s di cache</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_system">Come il telefono</string>
     <string name="settings_compact">Griglia compatta</string>
     <string name="settings_compact_body">Riquadri più piccoli, più elementi sullo schermo</string>
     <string name="settings_camera_grid">Griglia della fotocamera</string>
@@ -194,7 +208,7 @@
     <string name="tutorial_2_title">Una fotocamera per le pagine</string>
     <string name="tutorial_2_body">Blocca una volta esposizione e bilanciamento del bianco, e restano uguali da una pagina all’altra. Il flash non scatta mai. Tieni premuto il pulsante della fotocamera per importare foto e PDF che hai già.</string>
     <string name="tutorial_3_title">Tieni premuto, poi trascina</string>
-    <string name="tutorial_3_body">Tieni premuta una foto e trascina sulle altre nell’ordine che vuoi. Tocca Crea PDF e diventano un documento, senza copiare nemmeno un file.</string>
+    <string name="tutorial_3_body">Tieni premuta una foto e trascina sulle altre nell’ordine che vuoi. Tocca Crea documento e restano insieme, senza copiare nemmeno un file.</string>
     <string name="tutorial_4_title">Gli originali restano come li hai scattati</string>
     <string name="tutorial_4_body">Ruotare una pagina o cambiarne la luce è una ricetta, non un nuovo file. La fotografia sotto non viene mai sovrascritta.</string>
     <string name="tutorial_5_title">Tuoi, e solo tuoi</string>

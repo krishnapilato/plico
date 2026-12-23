@@ -2,8 +2,23 @@
 <resources>
     <style name="Theme.PixelPaper" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/surface</item>
+        <!-- Android always shows a splash: here it is the empty background of the app. -->
         <item name="android:windowSplashScreenBackground">@color/surface</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/icon_background</item>
+    </style>
+
+    <!-- What Android shows at the start once another look is chosen in the settings. -->
+    <style name="Theme.PixelPaper.Day">
+        <item name="android:windowBackground">@color/surface_day</item>
+        <item name="android:windowSplashScreenBackground">@color/surface_day</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Theme.PixelPaper.System">
+        <item name="android:windowBackground">@color/surface_system</item>
+        <item name="android:windowSplashScreenBackground">@color/surface_system</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
     </style>
 </resources>

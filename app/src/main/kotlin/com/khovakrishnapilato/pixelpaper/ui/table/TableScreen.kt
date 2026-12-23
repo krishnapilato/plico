@@ -271,7 +271,7 @@ private fun TableContent(
     val compact by model.compact.collectAsStateWithLifecycle()
     val query by model.query.collectAsStateWithLifecycle()
     val direction = LocalLayoutDirection.current
-    // The splash waits for this: the count, the first rows, and the pictures of a screen of them in memory.
+    // The first frame waits for this: the count, the first rows, and the pictures of a screen of them in memory.
     val loaded = count == 0 || (count != null && items.loadState.refresh is LoadState.NotLoading)
     val context = LocalPlatformContext.current
     val window = LocalWindowInfo.current.containerSize
@@ -496,7 +496,7 @@ private fun SelectionBar(
                     onClick = { model.createPdf { onGo(Place.Document(it)) } },
                     modifier = Modifier.testTag("create"),
                 ) {
-                    Icon(painterResource(R.drawable.ic_pdf), stringResource(R.string.table_create_pdf))
+                    Icon(painterResource(R.drawable.ic_document), stringResource(R.string.table_create_document))
                 }
             },
         ) {

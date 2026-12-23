@@ -74,6 +74,7 @@ import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.media.Step
 import com.khovakrishnapilato.pixelpaper.state.Progress
 import com.khovakrishnapilato.pixelpaper.state.Work
+import com.khovakrishnapilato.pixelpaper.ui.theme.LocalDark
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -103,11 +104,13 @@ fun WorkOverlay(work: Work, modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { work.cancel() }
+        val scheme = MaterialTheme.colorScheme
+        val veil = if (LocalDark.current) scheme.scrim.copy(alpha = SCRIM) else scheme.surface.copy(alpha = DAY_VEIL)
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM))
+                .background(veil)
                 // Nothing below is touched, as this lies over it. Consuming the touches would also take them from the
                 // button to cancel, whenever the finger moves a hair while it taps.
                 .pointerInput(Unit) {},
@@ -147,8 +150,8 @@ internal fun WorkMessage(progress: Progress, onCancel: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // A PDF shows its pages from the start, onto an empty band: nothing spins above them.
-        if (step?.sheet != null || progress.label == R.string.work_creating) {
+        // A document shows its pages from the start, onto an empty band: nothing spins above them.
+        if (step?.sheet != null || progress.label in listOf(R.string.work_gathering, R.string.work_creating)) {
             Pile(step)
         } else {
             LoadingIndicator(Modifier.size(96.dp))
@@ -233,9 +236,9 @@ private fun Pile(step: Step?) {
                                 scaleY = scaleX
                                 alpha = (1f - height).coerceIn(0f, 1f)
                             }
-                            .paperShadow(PileShape, lift = 3.dp)
+                            .paperShadow(PileShape, lift = 3.dp, strength = paperStrength())
                             .clip(PileShape)
-                            .paperLight(PILE_CORNER),
+                            .paperLight(PILE_CORNER, paperStrength()),
                     )
                 }
             }
@@ -250,13 +253,15 @@ private fun shareOf(step: Step?): State<Float> = animateFloatAsState(
     label = "share",
 )
 
-/** The pages of a PDF have a line for each part of the way; the last is for the last page. */
+/** The pages of a document have a line for each part of the way; the last is for the last page. */
 @Composable
 @ReadOnlyComposable
 private fun hintOf(progress: Progress): String {
     val step = progress.step
     if (step?.sheet == null) return stringResource(hintOf(progress.label))
-    val hints = stringArrayResource(R.array.work_creating_hints)
+    val hints = stringArrayResource(
+        if (progress.label == R.string.work_gathering) R.array.work_gathering_hints else R.array.work_creating_hints,
+    )
     return hints[hintAt(step.done, step.total, hints.size)]
 }
 
@@ -265,6 +270,7 @@ internal fun hintAt(done: Int, total: Int, hints: Int): Int =
 
 @StringRes
 private fun hintOf(@StringRes label: Int): Int = when (label) {
+    R.string.work_gathering -> R.string.work_gathering_hint
     R.string.work_creating -> R.string.work_creating_hint
     R.string.work_importing -> R.string.work_importing_hint
     R.string.work_preparing -> R.string.work_preparing_hint
@@ -275,6 +281,7 @@ private fun hintOf(@StringRes label: Int): Int = when (label) {
 private val BLUR = 24.dp
 private const val BLUR_STEPS = 6
 private const val SCRIM = 0.4f
+private const val DAY_VEIL = 0.7f
 private const val PILE_SHEETS = 4
 private val PILE_WIDTH = 144.dp
 private val PILE_HEIGHT = 192.dp
