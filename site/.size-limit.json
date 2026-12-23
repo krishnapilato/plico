@@ -2,7 +2,7 @@
 	{
 		"name": "JavaScript (brotli)",
 		"path": "dist/_astro/*.js",
-		"limit": "172 kB"
+		"limit": "173 kB"
 	},
 	{
 		"name": "CSS (brotli)",

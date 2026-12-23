@@ -6,12 +6,16 @@ internet permission. Try it first in the browser: <https://krishnapilato.github.
 > sees it as another app: it installs next to the old one and starts empty. Share or save your photos and documents from the
 > old app **before** you uninstall it, or they go with it.
 
-## New in 1.0.1
+## New in 1.1.0
 
-- **An opening.** For four seconds the sheets of the icon land one on another and the name is written under them, while
-  the table is read behind: it then appears whole, every picture in place.
-- **One icon everywhere.** The pile of paper is now also on the site, in its previews on social networks, in the credits,
-  in the themed icon and beside the link to the site.
+- **Light or dark, as you like.** The settings have a theme: dark, as before and still the first choice, light, or the
+  same as your phone.
+- **Straight to your pages.** The four second opening is gone.
+- **Words that say what happens.** While pages are gathered, Plico says it is gathering them; it speaks of a PDF only when
+  it is really writing one.
+- **Icons of its own.** The camera, photographs and PDF are drawn for Plico, and they answer when you press them.
+
+Your photos, documents and settings stay where they are: install it over 1.0.1.
 
 ## What it does
 
@@ -29,7 +33,7 @@ internet permission. Try it first in the browser: <https://krishnapilato.github.
   on one another under their band.
 - **Google's colours, a little softer.** Each document keeps a colour of its own, and so do the settings and the inks of
   the pen; the icon is a pile of real paper on white.
-- **English or Italian.** It starts in English; the language is chosen in the settings.
+- **English or Italian, dark or light.** It starts in English and dark; both are chosen in the settings.
 - **Like a Google app on Android 17.** Grouped menus, large titles that fold, the pages of a PDF falling onto a pile
   over a blurred screen, names typed in place, and gestures: a swipe up for the details, a swipe down to close.
 

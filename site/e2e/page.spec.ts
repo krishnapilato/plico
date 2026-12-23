@@ -11,9 +11,15 @@ test('the whole visit', async ({ page }) => {
 		if (id !== 'deliver') await page.locator(`#${id} .next`).click();
 	}
 	await expect(page.locator('#live')).toHaveText('5 sheets gathered.');
+	// The words pass quickly: every one of them is kept, not only those a slow look would find.
+	const words = await page.locator('#result').evaluateHandle((element) => {
+		const seen: string[] = [];
+		new MutationObserver(() => seen.push(element.textContent)).observe(element, { childList: true });
+		return seen;
+	});
 	await page.locator('#write').click();
-	await expect(page.locator('#result')).toHaveText(/^Page \d of 5$/);
 	await expect(page.locator('#result')).toContainText('5 photos are in it exactly as you took them.');
+	expect((await words.jsonValue()).some((text) => /^Page \d of 5$/.test(text))).toBe(true);
 	for (const [button, name] of [
 		['#save-pdf', 'plico.pdf'],
 		['#save-zip', 'plico.zip']

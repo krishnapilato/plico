@@ -10,7 +10,7 @@ export const FAR = 40;
 const LAMP = 4.5;
 export const ANGLE = 0.62;
 
-const HARD = /float depth = texture2D\( shadowMap, shadowCoord\.xy \)\.r;[\s\S]*?#endif/;
+const HARD = /float depth = textureLod\( shadowMap, shadowCoord\.xy, 0\.0 \)\.r;[\s\S]*?#endif/;
 
 const SOFT = /* glsl */ `
 	// The receiver is tilted to the lamp: along it the depth changes, and that is no shadow.
