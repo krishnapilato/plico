@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -55,7 +56,10 @@ import com.khovakrishnapilato.pixelpaper.ui.components.DeliveryEffect
 import com.khovakrishnapilato.pixelpaper.ui.components.LocalOpenedItem
 import com.khovakrishnapilato.pixelpaper.ui.components.LocalSharedScope
 import com.khovakrishnapilato.pixelpaper.ui.components.OpenedItem
+import com.khovakrishnapilato.pixelpaper.ui.components.OutOfButton
 import com.khovakrishnapilato.pixelpaper.ui.components.WorkOverlay
+import com.khovakrishnapilato.pixelpaper.ui.components.outOfButton
+import com.khovakrishnapilato.pixelpaper.ui.components.pulledDown
 import com.khovakrishnapilato.pixelpaper.ui.components.workBlur
 import com.khovakrishnapilato.pixelpaper.ui.document.DocumentScreen
 import com.khovakrishnapilato.pixelpaper.ui.document.DocumentViewModel
@@ -68,6 +72,7 @@ import com.khovakrishnapilato.pixelpaper.ui.settings.SettingsViewModel
 import com.khovakrishnapilato.pixelpaper.ui.settings.ThemeScreen
 import com.khovakrishnapilato.pixelpaper.ui.storage.StorageScreen
 import com.khovakrishnapilato.pixelpaper.ui.storage.StorageViewModel
+import com.khovakrishnapilato.pixelpaper.ui.table.CAMERA_CORNER
 import com.khovakrishnapilato.pixelpaper.ui.table.TableScreen
 import com.khovakrishnapilato.pixelpaper.ui.table.TableViewModel
 import com.khovakrishnapilato.pixelpaper.ui.theme.PixelPaperTheme
@@ -205,8 +210,14 @@ private fun Places(container: AppContainer, backStack: NavBackStack<NavKey>) {
                     entry<Place.Document> { place ->
                         DocumentScreen(viewModel { DocumentViewModel(container, place.id) }, go, back)
                     }
-                    entry<Place.Camera> {
-                        CameraScreen(viewModel { CameraViewModel(container) }, go, back)
+                    entry<Place.Camera>(metadata = OutOfButton) {
+                        val opening = Modifier.outOfButton(
+                            icon = R.drawable.ic_camera,
+                            iconSize = FloatingActionButtonDefaults.MediumIconSize,
+                            corner = CAMERA_CORNER,
+                            covered = Place.Camera in backStack && backStack.last() != Place.Camera,
+                        ).pulledDown()
+                        CameraScreen(viewModel { CameraViewModel(container) }, go, back, opening)
                     }
                     entry<Place.Settings> {
                         SettingsScreen(viewModel { SettingsViewModel(container) }, go, back)

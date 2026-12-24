@@ -85,22 +85,8 @@
     <string name="work_saving">Salvo</string>
     <string name="work_count">%1$d di %2$d</string>
     <string name="work_page">Pagina %1$d di %2$d</string>
-    <string-array name="work_gathering_hints">
-        <item>Prendo le prime pagine.</item>
-        <item>Le tengo nel tuo ordine.</item>
-        <item>Lascio gli originali come sono.</item>
-        <item>Non copio nemmeno un file.</item>
-        <item>Le chiudo con la fascia.</item>
-    </string-array>
     <string name="work_gathering_hint">Metto insieme le pagine, nel tuo ordine.</string>
-    <string-array name="work_creating_hints">
-        <item>Raccolgo i primi fogli.</item>
-        <item>Allineo gli angoli.</item>
-        <item>Liscio le pieghe.</item>
-        <item>Li tengo nel tuo ordine.</item>
-        <item>Li chiudo con la fascia.</item>
-    </string-array>
-    <string name="work_creating_hint">Allineo le pagine, un foglio alla volta.</string>
+    <string name="work_creating_hint">Metto le pagine in un solo file, nel tuo ordine.</string>
     <string name="work_importing_hint">Appoggio le pagine sul tavolo, con cura.</string>
     <string name="work_preparing_hint">Faccio una copia pulita, pronta da consegnare.</string>
     <string name="work_saving_hint">La metto proprio dove hai scelto.</string>
@@ -147,8 +133,8 @@
     <string name="storage_largest">Elementi più grandi</string>
     <string name="storage_shared_note">I documenti creati dalle foto non occupano altro spazio: usano gli stessi file.</string>
     <string name="settings_title">Impostazioni</string>
-    <string name="settings_library">Raccolta</string>
-    <string name="settings_look">Aspetto</string>
+    <string name="settings_library">Spazio</string>
+    <string name="settings_look">Preferenze</string>
     <string name="settings_about">Informazioni</string>
     <string name="settings_trash_body">%1$s, per 30 giorni</string>
     <string name="settings_storage_body">%1$s usati, di cui %2$s di cache</string>
@@ -157,14 +143,13 @@
     <string name="theme_light">Chiaro</string>
     <string name="theme_system">Come il telefono</string>
     <string name="settings_compact">Griglia compatta</string>
-    <string name="settings_compact_body">Riquadri più piccoli, più elementi sullo schermo</string>
+    <string name="settings_compact_body">Più elementi sullo schermo</string>
     <string name="settings_camera_grid">Griglia della fotocamera</string>
-    <string name="settings_camera_grid_body">Linee che aiutano a inquadrare dritta la pagina</string>
+    <string name="settings_camera_grid_body">Linee per inquadrare dritto</string>
     <string name="settings_language">Lingua</string>
     <string name="settings_tutorial">Come funziona</string>
     <string name="settings_tutorial_body">Un breve giro</string>
     <string name="settings_privacy">Privacy</string>
-    <string name="settings_privacy_body">Plico non può andare online. Verificalo tu.</string>
     <string name="privacy_title">Plico non può andare online</string>
     <string name="privacy_try">Prova adesso</string>
     <string name="privacy_plico">Plico chiede</string>
@@ -183,7 +168,8 @@
     <string name="credits_behind">Dietro le quinte</string>
     <string name="credits_end">Grazie.</string>
     <string name="credits_read">Leggi la licenza</string>
-    <string name="settings_version">Versione</string>
+    <string name="settings_version">Versione %1$s</string>
+    <string name="settings_contact">Per richieste o aiuto:</string>
     <string name="settings_author_body">Da un’idea di Stefano Pilato</string>
     <string name="camera_permission_title">Accesso alla fotocamera</string>
     <string name="camera_permission_body">È l’unico permesso che Plico chiede. Serve a bloccare l’esposizione e a tenere spento il flash.</string>

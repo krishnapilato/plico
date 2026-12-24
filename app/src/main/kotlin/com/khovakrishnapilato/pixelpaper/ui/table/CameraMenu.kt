@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -33,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.khovakrishnapilato.pixelpaper.R
 import com.khovakrishnapilato.pixelpaper.data.files.FileFormat
+import com.khovakrishnapilato.pixelpaper.ui.components.LocalOpenedItem
 
 /**
  * Everything that brings a page to the table, under the thumb. A tap is the camera; held, what is already on the phone
@@ -57,6 +61,7 @@ internal fun CameraMenu(
     val motion = MaterialTheme.motionScheme
     val scheme = MaterialTheme.colorScheme
     val touch = remember { MutableInteractionSource() }
+    val opened = LocalOpenedItem.current
     val held by touch.collectIsPressedAsState()
     // It gives under the finger: a hint that holding does something.
     val pressed by animateFloatAsState(
@@ -89,9 +94,10 @@ internal fun CameraMenu(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
+                    .onGloballyPositioned { opened.button = it.boundsInRoot() }
                     .size(CAMERA_SIZE)
                     // Flat and bright: the one thing on the table in full colour, with no shadow or glow.
-                    .clip(FloatingActionButtonDefaults.mediumShape)
+                    .clip(RoundedCornerShape(CAMERA_CORNER))
                     .background(scheme.primary)
                     .combinedClickable(
                         interactionSource = touch,
@@ -150,6 +156,7 @@ private fun Jumping(
 }
 
 private val CAMERA_SIZE = 80.dp
+internal val CAMERA_CORNER = 20.dp
 
 private const val PRESSED = 0.86f
 private const val SMALL = 0.4f

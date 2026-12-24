@@ -122,6 +122,7 @@ class ViewerViewModel(private val container: AppContainer, private val source: S
         )
         container.work.start(
             label = R.string.work_preparing,
+            brief = true,
             onDone = { container.handover.offer(deliver(it)) },
         ) { container.exporter.export(item, item.title.ifEmpty { formatDate(item.createdAt) }) }
     }

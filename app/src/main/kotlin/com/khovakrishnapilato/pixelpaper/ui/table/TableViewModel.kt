@@ -23,6 +23,7 @@ import com.khovakrishnapilato.pixelpaper.state.Delivery
 import com.khovakrishnapilato.pixelpaper.state.Message
 import com.khovakrishnapilato.pixelpaper.state.Selection
 import com.khovakrishnapilato.pixelpaper.state.UiText
+import com.khovakrishnapilato.pixelpaper.ui.components.HAND
 import com.khovakrishnapilato.pixelpaper.ui.formatDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -99,6 +100,7 @@ class TableViewModel(private val container: AppContainer, private val saved: Sav
         if (uris.isEmpty()) return
         container.work.start(
             label = R.string.work_importing,
+            lasting = true,
             onDone = { result ->
                 if (result.imported > 0) {
                     messages.post(Message(UiText.Counted(R.plurals.imported, result.imported)))
@@ -115,6 +117,7 @@ class TableViewModel(private val container: AppContainer, private val saved: Sav
         val ids = selection.ids
         container.work.start(
             label = R.string.work_gathering,
+            minimumMillis = 0,
             onDone = { id: Long? ->
                 if (id == null) {
                     messages.post(R.string.error_sealed)
@@ -124,11 +127,12 @@ class TableViewModel(private val container: AppContainer, private val saved: Sav
                 }
             },
         ) { report ->
-            // Making the list takes no time: the pages go by first, so that cancelling leaves nothing behind.
+            // Making the list takes no time: the pages are seen first, so that cancelling leaves nothing behind.
             val sheets = library.sheetsOf(ids)
-            sheets.forEachIndexed { index, page ->
-                report(Step(index + 1, sheets.size, Thumbnail(page.path, page.recipe)))
-                delay(Limits.LOADING_MILLIS / sheets.size)
+            if (sheets.isNotEmpty()) {
+                val hand = sheets.take(HAND).map { Thumbnail(it.path, it.recipe) }
+                report(Step(sheets.size, sheets.size, together = hand))
+                delay(Limits.LOADING_MILLIS)
             }
             library.gather(ids, formatDate(System.currentTimeMillis()))
         }
@@ -138,6 +142,7 @@ class TableViewModel(private val container: AppContainer, private val saved: Sav
         val ids = selection.ids
         container.work.start(
             label = R.string.work_preparing,
+            brief = true,
             onDone = { files ->
                 if (files.isNotEmpty()) container.handover.offer(Delivery.Share(files))
                 selection.clear()

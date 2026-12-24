@@ -5,6 +5,7 @@ import com.khovakrishnapilato.pixelpaper.data.edit.Crop
 import com.khovakrishnapilato.pixelpaper.data.edit.Recipe
 import com.khovakrishnapilato.pixelpaper.data.files.ImageSize
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -48,6 +49,17 @@ class RendererTest {
     fun `a small part of a photograph is drawn from all its pixels`() {
         val part = Recipe(crop = Crop(0.4f, 0.4f, 0.6f, 0.6f))
         assertEquals(1.0, scale(free = 8 * GIB, recipe = part, longSide = Limits.LIGHT_PIXELS), 1e-9)
+    }
+
+    @Test
+    fun `two pages are drawn at once only where neither gets smaller for it`() {
+        val two = List(2) { large to Recipe() }
+        fun room(free: Long) = Renderer.hasRoomFor(two, Limits.EXPORT_PIXELS, free)
+        assertTrue(room(8 * GIB))
+        listOf(2 * GIB, GIB, 0L, -GIB).forEach { assertFalse("$it", room(it)) }
+        // What is just enough for two leaves the second all its pixels, with the first already in memory.
+        val enough = (1L..80L).map { it * GIB / 10 }.first(::room)
+        assertEquals(1.0, scale(enough - 3 * 4 * large.pixels), 0.0)
     }
 
     private companion object {

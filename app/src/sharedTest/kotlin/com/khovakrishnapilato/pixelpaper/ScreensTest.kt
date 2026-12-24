@@ -1,5 +1,6 @@
 package com.khovakrishnapilato.pixelpaper
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -8,12 +9,16 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.khovakrishnapilato.pixelpaper.data.Limits
 import com.khovakrishnapilato.pixelpaper.data.TableSort
@@ -114,6 +119,28 @@ class ScreensTest {
 
         tap(R.string.table_camera)
         sees(R.string.camera_permission_title)
+        // It goes back into its button, and the table is there to be touched again.
+        tap(R.string.action_back)
+        seesNoMore(text(R.string.camera_permission_title))
+        sees(R.string.table_camera)
+    }
+
+    @Test
+    fun theCameraIsPulledDownIntoItsButton() = with(phone) {
+        lay("Map")
+        sees("Map")
+        tap(R.string.table_camera)
+        sees(R.string.camera_permission_title)
+        look()
+        val title = rule.onNodeWithText(text(R.string.camera_permission_title))
+        // Let go early, it opens again.
+        title.performTouchInput { swipe(center, center + Offset(0f, 60.dp.toPx()), durationMillis = 1_000) }
+        look()
+        sees(R.string.camera_permission_title)
+        seesNoMore(text(R.string.settings_title))
+        title.performTouchInput { swipe(center, center + Offset(0f, 300.dp.toPx()), durationMillis = 300) }
+        seesNoMore(text(R.string.camera_permission_title))
+        sees("Map")
     }
 
     @Test

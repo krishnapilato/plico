@@ -17,10 +17,12 @@ apart at a glance; chips show one kind alone.
 **Redaction removes pixels from copies, not from the original.** The black box is drawn into the new file, which carries no
 metadata. The original stays on the phone, because originals are never written over; the editor says so.
 
-**Four seconds.** Making a document or its PDF stays on the screen for four seconds, whatever it takes, by request. It comes before
-the work when the work is instant, so that cancelling leaves nothing behind. Meanwhile each page lands on a pile, felt as a
-light tick, and counted below it, "Page 4 of 7": nothing spins or fills over the pages. When the file itself is written, to share or to save it, the same pile
-follows the real work, page by page. Only then do the words speak of a PDF: before, the photographs are only gathered into a document, and the screen says that.
+**Two seconds, or the real time.** Making a document only writes a list, so its pages open like a hand of cards, close and get
+their band in two seconds. That comes before the list is written, so that cancelling leaves nothing behind. Making the PDF, to share,
+save or print it, follows the real work: each page lands on a pile, felt as a light tick, and is counted below it, "Page 4 of 7".
+Only then do the words speak of a PDF. Any job shown stays for at least two seconds, by request: a flash only makes one wonder what
+it was. A longer one never waits. Photographs that are ready to share within a second show nothing: the sheet that opens is the
+answer.
 
 **Sealed.** No network permission, an empty trust store, cleartext off, no backup to the cloud, intents must match a declared
 filter, memory tagging on, one exported activity. `checkBudgets` reads the merged manifest and fails if a library changes
@@ -33,7 +35,8 @@ the same on a real system, and the build fails if the permission ever appears in
 custom tab looks as much a part of it, and it is the browser that goes online.
 
 **One button, two gestures.** A tap on the camera is the camera; held, photographs and PDF files already on the phone come out
-of it. The search and the filters stay still while the table scrolls.
+of it. The search and the filters stay still while the table scrolls. The camera grows out of its button
+and goes back into it: with the cross, the gesture of Android, or pulled down, when it follows the finger.
 
 **Icons are Material Symbols Rounded**, as Google publishes them. Drawn for Plico, solid and round, are only the three
 that bring pages in (camera, photographs, PDF) and its mark: a book
@@ -80,6 +83,7 @@ PDF itself stays as it came. Kept sealed by default, because its text can be sel
 
 **Own PDF writer.** Two hundred lines that stream JPEG bytes as they are. A library would decode, hold pages in memory,
 or both. HEIC, PNG, WebP, CMYK, mirrored and recoloured pages are redrawn at up to 8192 px, JPEG quality 98.
+Where the memory holds two at full size, the next page is drawn while the one before it is drawn and written.
 
 **State.** Four owners: Room for what exists, the saved state handle for what was typed and chosen, snapshot state for what
 is picked, DataStore for preferences. Selection is outside the list so that picking one tile reads no row. Long jobs run

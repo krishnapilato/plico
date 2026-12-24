@@ -6,16 +6,19 @@ internet permission. Try it first in the browser: <https://krishnapilato.github.
 > sees it as another app: it installs next to the old one and starts empty. Share or save your photos and documents from the
 > old app **before** you uninstall it, or they go with it.
 
-## New in 1.1.0
+## New in 1.2.0
 
-- **Light or dark, as you like.** The settings have a theme: dark, as before and still the first choice, light, or the
-  same as your phone.
-- **Straight to your pages.** The four second opening is gone.
-- **Words that say what happens.** While pages are gathered, Plico says it is gathering them; it speaks of a PDF only when
-  it is really writing one.
-- **Icons of its own.** The camera, photographs and PDF are drawn for Plico, and they answer when you press them.
+- **A camera that grows out of its button.** It opens from where you touch and goes back there when you close it: with the
+  cross, the back gesture, or pulled down, when it follows your finger.
+- **PDFs in less time.** Two pages are prepared at once where the memory allows it: twenty edited pages took 5 seconds
+  instead of 8.5 on our test emulator. Same quality, same size.
+- **No waiting for show.** A document is made in two seconds instead of four, with its pages opening like a hand of cards.
+  Sharing a photo opens the share sheet at once; what takes longer is shown, and never held back.
+- **Clearer settings.** Three short groups, one line each, and where to write for help. The order of the table has a clearer
+  icon.
+- **Cancel tells the truth.** If an import or a copy was already finished, Plico says so instead of pretending it was undone.
 
-Your photos, documents and settings stay where they are: install it over 1.0.1.
+Your photos, documents and settings stay where they are: install it over 1.1.0.
 
 ## What it does
 

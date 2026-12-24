@@ -135,8 +135,17 @@ private fun LookGroup(model: SettingsViewModel, onGo: (Place) -> Unit) {
             body = stringResource(preference.theme.label),
             onClick = { onGo(Place.Theme) },
         )
-        ToggleRow(
+        Row(
             place = 1,
+            count = LOOK_ROWS,
+            icon = R.drawable.ic_translate,
+            tone = Tones.Violet,
+            title = stringResource(R.string.settings_language),
+            body = nameOf(LocalConfiguration.current.locales[0].language),
+            onClick = { onGo(Place.Language) },
+        )
+        ToggleRow(
+            place = 2,
             count = LOOK_ROWS,
             icon = R.drawable.ic_grid,
             tone = Tones.Blue,
@@ -146,7 +155,7 @@ private fun LookGroup(model: SettingsViewModel, onGo: (Place) -> Unit) {
             onChange = model::setCompactGrid,
         )
         ToggleRow(
-            place = 2,
+            place = LOOK_ROWS - 1,
             count = LOOK_ROWS,
             icon = R.drawable.ic_camera,
             tone = Tones.Teal,
@@ -154,15 +163,6 @@ private fun LookGroup(model: SettingsViewModel, onGo: (Place) -> Unit) {
             body = stringResource(R.string.settings_camera_grid_body),
             checked = preference.cameraGrid,
             onChange = model::setCameraGrid,
-        )
-        Row(
-            place = LOOK_ROWS - 1,
-            count = LOOK_ROWS,
-            icon = R.drawable.ic_translate,
-            tone = Tones.Violet,
-            title = stringResource(R.string.settings_language),
-            body = nameOf(LocalConfiguration.current.locales[0].language),
-            onClick = { onGo(Place.Language) },
         )
     }
 }
@@ -186,33 +186,32 @@ private fun AboutGroup(onGo: (Place) -> Unit) {
             icon = R.drawable.ic_lock,
             tone = Tones.Sage,
             title = stringResource(R.string.settings_privacy),
-            body = stringResource(R.string.settings_privacy_body),
+            body = stringResource(R.string.privacy_title),
             onClick = { privacy = true },
         )
         Row(
-            place = 2,
+            place = ABOUT_ROWS - 1,
             count = ABOUT_ROWS,
             icon = R.drawable.ic_article,
             tone = Tones.Violet,
             title = stringResource(R.string.settings_licenses),
             onClick = { onGo(Place.Licenses) },
         )
-        Row(
-            place = ABOUT_ROWS - 1,
-            count = ABOUT_ROWS,
-            icon = R.drawable.ic_info,
-            tone = Tones.Blue,
-            title = stringResource(R.string.settings_version),
-            body = BuildConfig.VERSION_NAME,
-        )
         Text(
-            text = "${stringResource(R.string.settings_author)}\n${stringResource(R.string.settings_author_body)}",
+            text = "${stringResource(R.string.settings_author)}\n${stringResource(R.string.settings_contact)}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
         )
         Socials()
+        Text(
+            text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
     if (privacy) PrivacySheet(onDismiss = { privacy = false })
 }
@@ -267,7 +266,8 @@ private fun ToggleRow(
             haptics.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
             onChange(it)
         },
-        shapes = ListItemDefaults.segmentedShapes(place, count),
+        // The switch says it is on: a row that also rounds its corners breaks the group.
+        shapes = ListItemDefaults.segmentedShapes(place, count).let { it.copy(selectedShape = it.shape) },
         colors = rowColors(),
         leadingContent = { RowIcon(icon, tone) },
         trailingContent = { Switch(checked, onCheckedChange = null, thumbContent = { Tick(checked) }) },
@@ -339,4 +339,4 @@ private val SOCIALS = listOf(
 )
 
 private const val LOOK_ROWS = 4
-private const val ABOUT_ROWS = 4
+private const val ABOUT_ROWS = 3

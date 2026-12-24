@@ -13,10 +13,8 @@ import com.khovakrishnapilato.pixelpaper.media.Step
 import com.khovakrishnapilato.pixelpaper.media.Thumbnail
 import com.khovakrishnapilato.pixelpaper.state.Progress
 import com.khovakrishnapilato.pixelpaper.ui.components.WorkMessage
-import com.khovakrishnapilato.pixelpaper.ui.components.hintAt
 import com.khovakrishnapilato.pixelpaper.ui.theme.PixelPaperTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -37,41 +35,35 @@ class WorkOverlayTest {
     private fun page(label: Int, done: Int, total: Int) = Progress(label, Step(done, total, Thumbnail("page $done")))
 
     @Test
-    fun everyPageIsNamedAndTheWordsChangeOnTheWay() {
+    fun everyPageIsNamedAndTheWordsStay() {
         rule.runOnUiThread {
             rule.activity.setContent { PixelPaperTheme { WorkMessage(progress) { cancelled++ } } }
         }
-        val words = mapOf(
-            R.string.work_gathering to R.array.work_gathering_hints,
-            R.string.work_creating to R.array.work_creating_hints,
-        )
-        for ((label, array) in words) {
-            val hints = app.resources.getStringArray(array)
-            for (done in 1..TOTAL) {
-                progress = page(label, done, TOTAL)
-                rule.waitForIdle()
-                rule.onNodeWithText(app.getString(label)).assertExists()
-                rule.onNodeWithText(app.getString(R.string.work_page, done, TOTAL)).assertExists()
-                rule.onNodeWithText(hints[hintAt(done, TOTAL, hints.size)]).assertExists()
-            }
+        for (done in 1..TOTAL) {
+            progress = page(R.string.work_creating, done, TOTAL)
+            rule.waitForIdle()
+            rule.onNodeWithText(app.getString(R.string.work_creating)).assertExists()
+            rule.onNodeWithText(app.getString(R.string.work_page, done, TOTAL)).assertExists()
+            rule.onNodeWithText(app.getString(R.string.work_creating_hint)).assertExists()
         }
         rule.onNodeWithText(app.getString(R.string.action_cancel)).performClick()
         assertEquals(1, cancelled)
     }
 
+    /** Nothing is written page by page when a document is made, so nothing counts them. */
     @Test
-    fun theWordsFollowThePagesFromTheFirstToTheLast() {
-        for (total in 1..60) {
-            val hints = (1..total).map { hintAt(it, total, HINTS) }
-            assertEquals(hints.sorted(), hints)
-            assertTrue(hints.all { it in 0 until HINTS })
-            assertEquals(HINTS - 1, hints.last())
-            if (total > 1) assertEquals(0, hints.first())
+    fun gatheringCountsNoPages() {
+        progress = Progress(R.string.work_gathering, Step(3, 3, together = List(3) { Thumbnail("page $it") }))
+        rule.runOnUiThread {
+            rule.activity.setContent { PixelPaperTheme { WorkMessage(progress) { cancelled++ } } }
         }
+        rule.waitForIdle()
+        rule.onNodeWithText(app.getString(R.string.work_gathering_hint)).assertExists()
+        rule.onNodeWithText(app.getString(R.string.work_page, 3, 3)).assertDoesNotExist()
+        rule.onNodeWithText(app.getString(R.string.work_count, 3, 3)).assertDoesNotExist()
     }
 
     private companion object {
         const val TOTAL = 12
-        const val HINTS = 5
     }
 }

@@ -97,6 +97,7 @@ class DocumentViewModel(private val container: AppContainer, private val id: Lon
         val path = item.path ?: return
         container.work.start(
             label = R.string.document_opening_pages,
+            lasting = true,
             onDone = onOpened,
         ) { report ->
             withContext(Dispatchers.IO) {
@@ -137,7 +138,6 @@ class DocumentViewModel(private val container: AppContainer, private val id: Lon
     private fun write(item: ItemEntity, deliver: (File) -> Delivery) {
         container.work.start(
             label = R.string.work_creating,
-            minimumMillis = Limits.LOADING_MILLIS,
             onDone = { container.handover.offer(deliver(it)) },
         ) { report -> container.exporter.export(item, nameOf(item), lighter && item.kind == ItemKind.ALBUM, report) }
     }

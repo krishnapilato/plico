@@ -41,6 +41,7 @@ class Handover(
     fun saveTo(file: File, target: Uri) {
         work.start(
             label = R.string.work_saving,
+            lasting = true,
             onDone = { messages.post(R.string.saved) },
         ) {
             withContext(io) {

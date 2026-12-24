@@ -52,6 +52,9 @@ object Limits {
     const val TRASH_DAYS = 30L
     const val TITLE_LENGTH = 80
 
-    /** Making a PDF always shows the loading indicator for this long, so it never flickers past. */
-    const val LOADING_MILLIS = 4_000L
+    /** What a long job does is on the screen for at least this long: a flash only makes one wonder what it was. */
+    const val LOADING_MILLIS = 2_000L
+
+    /** A job that only opens something else is not shown at all when it is ready within this. */
+    const val MOMENT_MILLIS = 1_000L
 }

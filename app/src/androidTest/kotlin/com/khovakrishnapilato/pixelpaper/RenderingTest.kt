@@ -86,6 +86,20 @@ class RenderingTest {
         assertEquals("nothing left half way", 0, files.incoming.listFiles().orEmpty().size)
     }
 
+    /** Two are drawn at once: a small one, ready first, must still wait for the large one before it. */
+    @Test
+    fun pagesDrawnTogetherKeepTheirOrder() = runBlocking {
+        val papers = listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.CYAN)
+        val shots = papers.mapIndexed { index, paper ->
+            if (index % 2 == 0) photo(3_000, 4_000, paper) else photo(paper = paper)
+        }
+        val id = document(shots, *Array(papers.size) { it to Recipe(mirrored = true) })
+        val pages = read(export(id))
+        assertEquals(papers.size, pages.size)
+        papers.zip(pages).forEach { (paper, page) -> assertColor(paper, page[3, 3]) }
+        assertEquals("nothing left half way", 0, files.incoming.listFiles().orEmpty().size)
+    }
+
     @Test
     fun aPhotographThatWasNotTouchedGoesInAsItIs() = runBlocking {
         val shot = photo().readBytes()
@@ -143,9 +157,10 @@ class RenderingTest {
 
     @Test
     fun whatIsCancelledLeavesNoFile() = runBlocking {
-        val id = document(List(3) { photo() }, 1 to Recipe(straighten = 2f))
+        // The page after the one in hand is being drawn when it stops.
+        val id = document(List(3) { photo() }, 1 to Recipe(straighten = 2f), 2 to Recipe(straighten = 2f))
         try {
-            export(id) { if (it.done == 3) throw CancellationException() }
+            export(id) { if (it.done == 2) throw CancellationException() }
             fail("Went on")
         } catch (_: CancellationException) {
             assertEquals(

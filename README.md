@@ -8,7 +8,7 @@ internet permission.
 ![Android](https://img.shields.io/badge/Android-16%2B-2b4678?style=flat-square&labelColor=1a1b20&logo=android&logoColor=adc6ff)
 
 <p align="center">
-  <img src="docs/plico.webp" width="360" alt="Thirty seconds of Plico: three photographs become one document, a page is made clean and highlighted, and Android refuses to let the app go online">
+  <img src="docs/plico.webp" width="360" alt="Half a minute of Plico: three photographs become one document, a page is made clean and highlighted, and Android refuses to let the app go online">
 </p>
 
 **[Try it on the web](https://krishnapilato.github.io/plico/)** ·

@@ -2,7 +2,6 @@ package com.khovakrishnapilato.pixelpaper.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -34,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -57,7 +55,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -85,7 +82,8 @@ import kotlinx.coroutines.flow.map
  */
 @Composable
 fun WorkOverlay(work: Work, modifier: Modifier = Modifier) {
-    val progress by work.progress.collectAsStateWithLifecycle()
+    val current by work.progress.collectAsStateWithLifecycle()
+    val progress = current?.takeUnless { it.hidden }
     // Kept while it fades away.
     var last by remember { mutableStateOf<Progress?>(null) }
     progress?.let { last = it }
@@ -126,7 +124,7 @@ fun WorkOverlay(work: Work, modifier: Modifier = Modifier) {
  */
 @Composable
 fun Modifier.workBlur(work: Work): Modifier {
-    val busy by remember(work) { work.progress.map { it != null }.distinctUntilChanged() }
+    val busy by remember(work) { work.progress.map { it?.hidden == false }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(initialValue = false)
     val share = animateFloatAsState(
         targetValue = if (busy) 1f else 0f,
@@ -151,7 +149,9 @@ internal fun WorkMessage(progress: Progress, onCancel: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // A document shows its pages from the start, onto an empty band: nothing spins above them.
-        if (step?.sheet != null || progress.label in listOf(R.string.work_gathering, R.string.work_creating)) {
+        if (progress.label == R.string.work_gathering) {
+            Gathered(step?.together.orEmpty())
+        } else if (step?.sheet != null || progress.label == R.string.work_creating) {
             Pile(step)
         } else {
             LoadingIndicator(Modifier.size(96.dp))
@@ -163,17 +163,15 @@ internal fun WorkMessage(progress: Progress, onCancel: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
         )
-        Crossfade(hintOf(progress), animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) { hint ->
-            Text(
-                text = hint,
-                style = MaterialTheme.typography.bodyLarge,
-                color = scheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                // The one thing said aloud: it changes a few times in a job, the count at every page.
-                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
-        if (step != null) Count(step)
+        Text(
+            text = stringResource(hintOf(progress.label)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = scheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            // The one thing said aloud: the count would speak at every page.
+            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (step != null && step.together.isEmpty()) Count(step)
         TextButton(onClick = onCancel, shapes = ButtonDefaults.shapes()) {
             Text(stringResource(R.string.action_cancel))
         }
@@ -253,21 +251,6 @@ private fun shareOf(step: Step?): State<Float> = animateFloatAsState(
     label = "share",
 )
 
-/** The pages of a document have a line for each part of the way; the last is for the last page. */
-@Composable
-@ReadOnlyComposable
-private fun hintOf(progress: Progress): String {
-    val step = progress.step
-    if (step?.sheet == null) return stringResource(hintOf(progress.label))
-    val hints = stringArrayResource(
-        if (progress.label == R.string.work_gathering) R.array.work_gathering_hints else R.array.work_creating_hints,
-    )
-    return hints[hintAt(step.done, step.total, hints.size)]
-}
-
-internal fun hintAt(done: Int, total: Int, hints: Int): Int =
-    if (done >= total) hints - 1 else (done - 1) * (hints - 1) / (total - 1)
-
 @StringRes
 private fun hintOf(@StringRes label: Int): Int = when (label) {
     R.string.work_gathering -> R.string.work_gathering_hint
@@ -283,12 +266,12 @@ private const val BLUR_STEPS = 6
 private const val SCRIM = 0.4f
 private const val DAY_VEIL = 0.7f
 private const val PILE_SHEETS = 4
-private val PILE_WIDTH = 144.dp
-private val PILE_HEIGHT = 192.dp
-private val PILE_CORNER = 8.dp
-private val PileShape = RoundedCornerShape(PILE_CORNER)
+internal val PILE_WIDTH = 144.dp
+internal val PILE_HEIGHT = 192.dp
+internal val PILE_CORNER = 8.dp
+internal val PileShape = RoundedCornerShape(PILE_CORNER)
 private val FALL = 56.dp
 private const val LIFTED_SCALE = 0.12f
 
 /** How askew each sheet lies: always the same for the same page. */
-private val ANGLES = floatArrayOf(-3f, 2f, -1.5f, 4f, -4.5f, 1f, 3f)
+internal val ANGLES = floatArrayOf(-3f, 2f, -1.5f, 4f, -4.5f, 1f, 3f)

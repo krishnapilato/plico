@@ -66,6 +66,12 @@ class Renderer(
         }
     }
 
+    /** Whether these can be drawn at once, each as large as it would be alone. */
+    suspend fun hasRoomFor(pages: List<Pair<File, Recipe>>, longSide: Int): Boolean = withContext(io) {
+        val sizes = pages.map { (file, recipe) -> (probe.sizeOf(file) ?: return@withContext false) to recipe }
+        hasRoomFor(sizes, longSide, freeMemory())
+    }
+
     private suspend fun draw(source: File, recipe: Recipe, drawn: List<Mark>, scale: Double): Bitmap {
         val photo = decode(source, software = false) { scale }
         try {
@@ -166,10 +172,17 @@ class Renderer(
         fun scaleFor(full: ImageSize, recipe: Recipe, longSide: Int, free: Long): Double {
             val finished = Stage.finished(recipe, full.width, full.height)
             val wanted = min(1.0, longSide / finished.longSide)
-            val bytes = BYTES * wanted * wanted *
-                (full.width.toDouble() * full.height + COPIES * finished.width * finished.height)
-            val affordable = wanted * min(1.0, sqrt(max(0L, free) * MEMORY_SHARE / bytes))
+            val affordable = wanted * min(1.0, sqrt(max(0L, free) * MEMORY_SHARE / bytesFor(full, finished, wanted)))
             return max(affordable, min(wanted, Limits.LIGHT_PIXELS / finished.longSide))
         }
+
+        fun hasRoomFor(pages: List<Pair<ImageSize, Recipe>>, longSide: Int, free: Long): Boolean =
+            pages.sumOf { (full, recipe) ->
+                val finished = Stage.finished(recipe, full.width, full.height)
+                bytesFor(full, finished, min(1.0, longSide / finished.longSide))
+            } <= free * MEMORY_SHARE
+
+        private fun bytesFor(full: ImageSize, finished: Stage, scale: Double): Double = BYTES * scale * scale *
+            (full.width.toDouble() * full.height + COPIES * finished.width * finished.height)
     }
 }

@@ -25,7 +25,7 @@ class JourneyTest {
     val rules = rule.opened(phone)
 
     @Test
-    fun photographsBecomeADocumentOnePageAtATime() = with(phone) {
+    fun photographsBecomeADocument() = with(phone) {
         lay("First", "Second", "Third")
         sees("Third")
         listOf("Second", "First", "Third").forEach(::pick)
@@ -33,12 +33,6 @@ class JourneyTest {
         tap(R.string.table_create_document)
 
         sees(R.string.work_gathering)
-        val seen = mutableListOf<Float>()
-        for (page in 1..3) {
-            sees(text(R.string.work_page, page, 3))
-            progress()?.let(seen::add)
-        }
-        assertEquals("the band only closes", seen.sorted(), seen)
         seesNoMore(text(R.string.work_gathering))
 
         sees("3 pages")
@@ -53,7 +47,7 @@ class JourneyTest {
         pick("First")
         pick("Second")
         tap(R.string.table_create_document)
-        sees(text(R.string.work_page, 1, 2))
+        sees(R.string.work_gathering_hint)
         tap(R.string.action_cancel)
         seesNoMore(text(R.string.work_gathering))
         assertEquals(2, items())
@@ -68,7 +62,7 @@ class JourneyTest {
         rule.activityRule.scenario.recreate()
         pick("First")
         tap(R.string.table_create_document)
-        sees(text(R.string.work_page, 1, 2))
+        sees(R.string.work_gathering_hint)
         rule.activityRule.scenario.recreate()
         sees("2 pages")
         assertEquals(3, items())

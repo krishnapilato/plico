@@ -12,6 +12,9 @@ import com.khovakrishnapilato.pixelpaper.data.files.FileStore
 import java.io.File
 import java.io.OutputStream
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
@@ -71,18 +74,43 @@ class Exporter(
     private suspend fun writePdf(name: String, sheets: List<Sheet>, lighter: Boolean, report: Report): File =
         withContext(io) {
             files.requireSpace(sheets.sumOf { it.file.length() })
-            whole(files.newOutgoing(name, FileFormat.PDF.extension)) { target ->
-                target.outputStream().buffered().use { output ->
-                    PdfWriter(output, name).use { writer ->
-                        for ((index, sheet) in sheets.withIndex()) {
-                            ensureActive()
-                            report(Step(index + 1, sheets.size, Thumbnail(sheet.file.path, sheet.recipe)))
-                            addSheet(writer, sheet, lighter)
-                        }
+            // Pages in hand are drawn into these two in turn: a file is free again once its page is in the PDF.
+            val drawn = List(2) { files.newIncoming(FileFormat.JPEG.extension) }
+            try {
+                whole(files.newOutgoing(name, FileFormat.PDF.extension)) { target ->
+                    target.outputStream().buffered().use { output ->
+                        PdfWriter(output, name).use { addSheets(it, sheets, drawn, lighter, report) }
                     }
                 }
+            } finally {
+                drawn.forEach(File::delete)
             }
         }
+
+    /** In their order; where the memory holds two, the next page is drawn while this one is drawn and written. */
+    private suspend fun addSheets(
+        writer: PdfWriter,
+        sheets: List<Sheet>,
+        drawn: List<File>,
+        lighter: Boolean,
+        report: Report,
+    ) = coroutineScope {
+        val pages = sheets.mapIndexed { index, sheet ->
+            async(start = CoroutineStart.LAZY) { prepare(sheet, drawn[index % drawn.size], lighter) }
+        }
+        val longSide = if (lighter) Limits.LIGHT_PIXELS else Limits.EXPORT_PIXELS
+        for ((index, sheet) in sheets.withIndex()) {
+            ensureActive()
+            pages[index].start()
+            val next = sheets.getOrNull(index + 1)
+            if (next != null && renderer.hasRoomFor(listOf(sheet, next).map { it.file to it.recipe }, longSide)) {
+                pages[index + 1].start()
+            }
+            report(Step(index + 1, sheets.size, Thumbnail(sheet.file.path, sheet.recipe)))
+            val page = pages[index].await()
+            writer.addJpeg(page.file, page.info, page.rotation)
+        }
+    }
 
     /** Leaves a finished file or none: what was cancelled or went wrong half way gives its space back at once. */
     private suspend fun whole(target: File, write: suspend (File) -> Unit): File {
@@ -96,27 +124,21 @@ class Exporter(
         }
     }
 
-    private suspend fun addSheet(writer: PdfWriter, sheet: Sheet, lighter: Boolean) {
+    /** The photograph itself where its bytes can go in as they are, or its page drawn into [drawn]. */
+    private suspend fun prepare(sheet: Sheet, drawn: File, lighter: Boolean): Page {
         val info = if (sheet.recipe.onlyTurns) JpegInfo.read(sheet.file)?.takeIf { it.embeddable } else null
         if (info != null && (!lighter || maxOf(info.width, info.height) <= Limits.LIGHT_PIXELS)) {
             val exif = ExifInterface(sheet.file)
             if (!exif.isFlipped) {
-                writer.addJpeg(sheet.file, info, exif.rotationDegrees + sheet.recipe.rotation)
-                return
+                return Page(sheet.file, info, exif.rotationDegrees + sheet.recipe.rotation)
             }
         }
-        // One page at a time, and the bitmap is released before the next is opened.
-        val rendered = files.newIncoming(FileFormat.JPEG.extension)
-        try {
-            if (lighter) {
-                renderJpeg(sheet.file, sheet.recipe, rendered, Limits.LIGHT_PIXELS, Limits.LIGHT_QUALITY)
-            } else {
-                renderJpeg(sheet.file, sheet.recipe, rendered)
-            }
-            writer.addJpeg(rendered, JpegInfo.read(rendered) ?: throw UnreadableException(), rotation = 0)
-        } finally {
-            rendered.delete()
+        if (lighter) {
+            renderJpeg(sheet.file, sheet.recipe, drawn, Limits.LIGHT_PIXELS, Limits.LIGHT_QUALITY)
+        } else {
+            renderJpeg(sheet.file, sheet.recipe, drawn)
         }
+        return Page(drawn, JpegInfo.read(drawn) ?: throw UnreadableException(), rotation = 0)
     }
 
     private suspend fun writeCopy(item: ItemEntity, name: String): File {
@@ -146,6 +168,9 @@ class Exporter(
     }
 
     private data class Sheet(val file: File, val recipe: Recipe)
+
+    /** Ready to go into the PDF. */
+    private class Page(val file: File, val info: JpegInfo, val rotation: Int)
 
     /** Bytes written, and nothing kept. */
     private class CountingStream : OutputStream() {

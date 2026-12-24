@@ -6,9 +6,11 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
 /**
@@ -18,6 +20,9 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 @Stable
 class OpenedItem {
     var id by mutableLongStateOf(NONE)
+
+    /** Where the button of the camera lies: see [outOfButton]. */
+    var button by mutableStateOf<Rect?>(null)
 
     companion object {
         const val NONE = -1L

@@ -87,6 +87,43 @@ class StateTest {
     }
 
     @Test
+    fun `any job is seen for two seconds, and what is already done is never said to be cancelled`() = runTest {
+        for (lasting in listOf(true, false)) {
+            val work = work()
+            var said = false
+            val began = currentTime
+            work.start(R.string.work_saving, lasting = lasting, onDone = { _: Unit -> said = true }) { delay(10) }
+            advanceTimeBy(1_900)
+            assertNotNull(work.progress.value)
+            work.cancel()
+            advanceUntilIdle()
+            assertEquals(lasting, said)
+            assertNull(work.progress.value)
+            assertEquals("cancelling ends the wait", 1_900, currentTime - began)
+        }
+    }
+
+    @Test
+    fun `a brief job is only seen when it takes longer than a moment`() = runTest {
+        for ((takes, ends) in listOf(300L to 300L, 1_200L to 2_000L, 3_000L to 3_000L)) {
+            val work = work()
+            val began = currentTime
+            var endedAt = -1L
+            work.start(R.string.work_preparing, brief = true, onDone = { _: Unit -> endedAt = currentTime }) { report ->
+                report(Step(2, 2))
+                delay(takes)
+            }
+            advanceTimeBy(200)
+            assertEquals(true, work.progress.value?.hidden)
+            assertFalse("one job at a time, seen or not", work.start<Unit>(R.string.work_saving) { })
+            advanceTimeBy(900)
+            assertEquals(if (takes > 1_000) false else null, work.progress.value?.hidden)
+            advanceUntilIdle()
+            assertEquals(ends, endedAt - began)
+        }
+    }
+
+    @Test
     fun `a cancelled job says nothing and leaves room for the next`() = runTest {
         val work = work()
         var delivered = false

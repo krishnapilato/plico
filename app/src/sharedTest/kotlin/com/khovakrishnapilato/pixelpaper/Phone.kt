@@ -2,7 +2,6 @@ package com.khovakrishnapilato.pixelpaper
 
 import android.os.SystemClock
 import androidx.annotation.StringRes
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
@@ -96,13 +95,6 @@ class Phone(private val rule: AppRule) {
     }
 
     fun counts(name: String): Int = rule.onAllNodesWithText(name, substring = true).fetchSemanticsNodes().size
-
-    fun progress(): Float? = nodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
-        .fetchSemanticsNodes().firstNotNullOfOrNull {
-            it.config[SemanticsProperties.ProgressBarRangeInfo].takeIf { info ->
-                info.range.endInclusive == 1f
-            }?.current
-        }
 
     /** Photographs on the table, the last one on top. */
     fun lay(vararg titles: String): List<Long> = runBlocking {

@@ -213,7 +213,7 @@ private fun DrawScope.drawSheets(near: Color, far: Color) {
     }
 }
 
-private fun DrawScope.drawBand(color: Color) {
+internal fun DrawScope.drawBand(color: Color) {
     val shade = 8.dp.toPx()
     drawRect(
         Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = BAND_SHADE)), -shade, 0f),
